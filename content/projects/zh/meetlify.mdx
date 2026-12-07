@@ -1,0 +1,25 @@
+---
+title: "Meetlify: 上线前营销网站与候补名单"
+description: "主导 Meetlify 上线前网站的构建：内嵌 Payload CMS 的 Next.js 16、数据库故障时也不丢报名的候补名单，以及受 CI 把关的 GitHub Actions 部署。"
+url: https://meetlify.io/
+date: 2026-11-11
+published: true
+company: Testlify
+---
+
+[Meetlify](https://meetlify.io/) 是面向团队负责人的会议日历和 AI 会议记录工具，提供招聘、销售、调研和团队会议四类代理。上线前，网站只有一个任务：填满候补名单。我负责带领一个四人团队的代码仓库，合并了 18 个 PR 中的 17 个，并亲自搭建了 CMS 和部署流水线。从第一次提交到受 CI 把关的生产部署，用了 12 天。
+
+## 我做了什么
+
+- **Next.js 应用内的 Payload CMS：** 后台在 `/admin`，Lexical 编辑器，文章、分类和术语表集合，媒体存放在 Vercel Blob。数据库结构只能通过已提交的迁移变更（`push: false`），生产环境每次构建前先执行迁移。
+- **基于 Payload 的候补名单：** 将报名数据迁移到 Neon Postgres 上的 Payload 集合，同时保留兜底机制：如果数据库写入失败但 Postmark 发送成功，访客仍看到成功提示，发给团队的邮件会标记 `[NOT SAVED]`。
+- **按标签缓存的博客：** 营销页面为静态页面。博客读取按标签缓存，发布时由集合钩子清除，因此改动无需部署即可上线。
+- **通过 GitHub Actions 部署：** Vercel 的 Git 集成会拦截 Vercel 团队之外提交者的部署，导致大多数 PR 预览从未发布。我改为在 Actions 中使用团队级令牌部署。预览只在打上 `deploy-preview` 标签时构建，消除了重复构建。GitHub 免费版不支持私有仓库的分支保护，所以生产部署先跑 lint 和构建，并且只部署由我执行的合并。
+
+## 为什么它有意义
+
+上线前，每一个报名都重要。营销团队无需部署即可发布，数据库故障不会丢失报名，没有通过 CI 的改动到不了生产环境。
+
+## 技术栈
+
+Next.js 16, React 19, TypeScript, Tailwind CSS v4, Motion, Payload CMS 3, Neon Postgres, Vercel Blob, Postmark, GitHub Actions, Vercel.

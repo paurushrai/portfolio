@@ -1,0 +1,25 @@
+---
+title: "Meetlify - Site Vitrine de Prélancement & Liste d'Attente"
+description: "J'ai dirigé la construction du site de prélancement de Meetlify : Next.js 16 avec Payload CMS intégré, une liste d'attente qui survit à une panne de base de données et des déploiements GitHub Actions conditionnés à la CI."
+url: https://meetlify.io/
+date: 2026-11-11
+published: true
+company: Testlify
+---
+
+[Meetlify](https://meetlify.io/) est un calendrier de réunions et un preneur de notes IA pour les managers d'équipe, avec des agents pour le recrutement, la vente, la recherche et les réunions d'équipe. Avant le lancement, le site a un seul rôle : remplir la liste d'attente. J'ai dirigé le dépôt pour une équipe de quatre personnes, mergé 17 de ses 18 PR, et construit moi-même le CMS et le pipeline de déploiement. Du premier commit aux déploiements de production conditionnés à la CI : 12 jours.
+
+## Ce que j'ai construit
+
+- **Payload CMS dans l'app Next.js :** admin sur `/admin`, éditeur Lexical, collections d'articles, de catégories et de glossaire, médias sur Vercel Blob. Le schéma ne change que par des migrations versionnées (`push: false`) ; la production migre avant chaque build.
+- **Liste d'attente sur Payload :** inscriptions déplacées dans une collection Payload sur Neon Postgres, en gardant le filet de sécurité : si l'écriture en base échoue mais que Postmark envoie, le visiteur voit quand même un succès et l'email à l'équipe est marqué `[NOT SAVED]`.
+- **Blog avec cache par tags :** les pages marketing sont statiques. Les lectures du blog sont mises en cache par tag et purgées par les hooks des collections à la publication, donc les modifications sont en ligne sans déploiement.
+- **Déploiements via GitHub Actions :** l'intégration Git de Vercel bloquait les déploiements des auteurs hors de l'équipe Vercel, donc la plupart des previews de PR ne sortaient jamais. Déploiements passés sur Actions avec un token d'équipe. Les previews se construisent avec le label `deploy-preview`, ce qui a supprimé les builds en double. Le plan GitHub gratuit n'a pas de protection de branche sur les dépôts privés, donc la production lance d'abord lint et build et ne déploie que les merges faits par moi.
+
+## Pourquoi c'était important
+
+Avant le lancement, chaque inscription compte. Le marketing publie sans déploiement, une panne de base de données ne perd aucune inscription, et rien n'atteint la production sans passer la CI.
+
+## Stack
+
+Next.js 16, React 19, TypeScript, Tailwind CSS v4, Motion, Payload CMS 3, Neon Postgres, Vercel Blob, Postmark, GitHub Actions, Vercel.

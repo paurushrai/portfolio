@@ -1,0 +1,25 @@
+---
+title: "Meetlify - Sito Vetrina Pre-lancio e Lista d'Attesa"
+description: "Ho guidato lo sviluppo del sito pre-lancio di Meetlify: Next.js 16 con Payload CMS integrato, una lista d'attesa che regge un guasto del database e deploy GitHub Actions vincolati alla CI."
+url: https://meetlify.io/
+date: 2026-11-11
+published: true
+company: Testlify
+---
+
+[Meetlify](https://meetlify.io/) è un calendario per riunioni con note prese dall'AI per team lead, con agenti per selezione, vendite, ricerca e riunioni di team. Prima del lancio il sito ha un solo compito: riempire la lista d'attesa. Ho guidato il repository per un team di quattro persone, fatto il merge di 17 delle sue 18 PR, e costruito io stesso CMS e pipeline di deploy. Dal primo commit ai deploy di produzione vincolati alla CI sono passati 12 giorni.
+
+## Cosa ho realizzato
+
+- **Payload CMS dentro l'app Next.js:** admin su `/admin`, editor Lexical, collection per post, categorie e glossario, media su Vercel Blob. Lo schema cambia solo tramite migrazioni versionate (`push: false`); la produzione migra prima di ogni build.
+- **Lista d'attesa su Payload:** iscrizioni spostate in una collection Payload su Neon Postgres, mantenendo la rete di sicurezza: se la scrittura sul database fallisce ma Postmark invia, il visitatore vede comunque il successo e l'email al team arriva marcata `[NOT SAVED]`.
+- **Blog con cache a tag:** le pagine marketing sono statiche. Le letture del blog sono in cache per tag e gli hook delle collection le svuotano alla pubblicazione, quindi le modifiche vanno online senza deploy.
+- **Deploy da GitHub Actions:** l'integrazione Git di Vercel bloccava i deploy degli autori fuori dal team Vercel, quindi la maggior parte delle preview delle PR non usciva mai. Ho spostato i deploy su Actions con un token di team. Le preview si costruiscono con l'etichetta `deploy-preview`, eliminando le build doppie. Il piano GitHub gratuito non protegge i branch nei repo privati, quindi la produzione esegue prima lint e build e fa il deploy solo dei merge fatti da me.
+
+## Perché è stato importante
+
+Prima del lancio ogni iscrizione conta. Il marketing pubblica senza deploy, un guasto del database non perde iscrizioni e nulla arriva in produzione senza passare la CI.
+
+## Stack
+
+Next.js 16, React 19, TypeScript, Tailwind CSS v4, Motion, Payload CMS 3, Neon Postgres, Vercel Blob, Postmark, GitHub Actions, Vercel.
