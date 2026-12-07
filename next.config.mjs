@@ -49,6 +49,9 @@ const nextConfig = {
 	output: "standalone",
 	// `next dev` otherwise writes an agent-rules block into CLAUDE.md on every run.
 	agentRules: false,
+	experimental: {
+		agentUpgrade: "security",
+	},
 	async headers() {
 		return [{ source: "/:path*", headers: SECURITY_HEADERS }];
 	},
