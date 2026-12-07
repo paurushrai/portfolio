@@ -1,0 +1,25 @@
+---
+title: "HNR Tech - Sitio de Marketing en Next.js y Payload CMS"
+description: "Lideré la migración del sitio de HNR Tech fuera de WordPress: Next.js 16 y Payload CMS sobre Postgres, páginas en caché hasta que una edición en el CMS las purga, y despliegues con GitHub Actions sin asientos de Vercel."
+url: https://www.hnrtech.com/
+date: 2026-09-14
+published: true
+company: Testlify
+---
+
+[HNR Tech](https://www.hnrtech.com/) coloca personal remoto en India que trabaja en el horario de sus clientes, en 41 roles. Lideré la migración de su sitio fuera de WordPress para un equipo de tres personas: monté la arquitectura, llevé el repositorio e hice merge de 34 de sus 36 PRs. Sobre esa base, mis compañeros construyeron las páginas, el formulario de leads y el trabajo de SEO.
+
+## Lo que construí
+
+- **Arquitectura:** Next.js 16 con Cache Components y Payload CMS 3 sobre Postgres, siguiendo las convenciones del sitio de marketing de Testlify. Las páginas usan un perfil de caché `forever`: solo se vuelven a renderizar cuando un hook `afterChange` de Payload purga su etiqueta, nunca por temporizador.
+- **Base de datos y migraciones:** Con `push: false`, producción no tenía tablas hasta que se versionara una migración. Añadí la migración inicial (14 tablas, up/down/up verificado en un Postgres desechable) y limité las migraciones en build a producción, porque los previews comparten la misma base de datos.
+- **Despliegues desde GitHub Actions:** Cada comando de la CLI de Vercel llama a `/v2/user`, que un token de proyecto no puede leer, así que `vercel link` fallaba. Ahora el despliegue se crea desde el commit con la API REST de Vercel y se consulta hasta que está listo, así que los autores no necesitan asiento en Vercel. CI corre typecheck, tests unitarios, lint y un build contra un Postgres desechable.
+- **Parches de seguridad:** Subí Next.js de 16.3.5 a 16.3.8 (RCE en `next/og`, envenenamiento de caché) y Payload de 3.89 a 3.90.2, con la migración de esquema que esa versión requería. `npm audit`: 0 críticas.
+
+## Por qué importó
+
+Posts, términos del glosario y páginas del CMS salen al publicar sin desplegar, y cada página sigue siendo estática hasta que algo cambia. Cualquiera del equipo puede desplegar sin asiento en Vercel, y un preview nunca puede migrar la base de datos de producción.
+
+## Stack
+
+Next.js 16, React 19, TypeScript, Tailwind CSS v4, Motion, Payload CMS 3, Neon Postgres, S3, Postmark, Vitest, GitHub Actions, Vercel.

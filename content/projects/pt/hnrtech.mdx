@@ -1,0 +1,25 @@
+---
+title: "HNR Tech - Site de Marketing em Next.js e Payload CMS"
+description: "Liderei a migração do site da HNR Tech para fora do WordPress: Next.js 16 e Payload CMS sobre Postgres, páginas em cache até uma edição no CMS invalidá-las, e deploys via GitHub Actions sem licenças da Vercel."
+url: https://www.hnrtech.com/
+date: 2026-09-14
+published: true
+company: Testlify
+---
+
+[HNR Tech](https://www.hnrtech.com/) aloca profissionais remotos na Índia que trabalham no horário dos clientes, em 41 funções. Liderei a migração do site para fora do WordPress com uma equipe de três pessoas: montei a arquitetura, conduzi o repositório e fiz o merge de 34 dos 36 PRs. Sobre essa base, os colegas construíram as páginas, o formulário de leads e o trabalho de SEO.
+
+## O que construí
+
+- **Arquitetura:** Next.js 16 com Cache Components e Payload CMS 3 sobre Postgres, seguindo as convenções do site de marketing da Testlify. As páginas usam um perfil de cache `forever`: só renderizam de novo quando um hook `afterChange` do Payload invalida a tag, nunca por tempo.
+- **Banco e migrações:** com `push: false`, a produção não tinha tabelas até uma migração ser commitada. Adicionei a migração inicial (14 tabelas, up/down/up verificado num Postgres descartável) e restringi as migrações no build à produção, já que os previews compartilham o mesmo banco.
+- **Deploys pelo GitHub Actions:** todo comando da CLI da Vercel chama `/v2/user`, que um token de projeto não consegue ler, então `vercel link` falhava. Agora o deploy é criado a partir do commit pela API REST da Vercel e consultado até ficar pronto, então quem faz commit não precisa de licença na Vercel. A CI roda typecheck, testes unitários, lint e um build contra um Postgres descartável.
+- **Patches de segurança:** atualizei o Next.js de 16.3.5 para 16.3.8 (RCE em `next/og`, cache poisoning) e o Payload de 3.89 para 3.90.2, com a migração de schema necessária. `npm audit`: 0 críticas.
+
+## Por que importou
+
+Posts, termos do glossário e páginas do CMS entram no ar ao publicar, sem deploy, e cada página continua estática até algo mudar. Qualquer pessoa da equipe pode publicar sem licença na Vercel, e um preview nunca consegue migrar o banco de produção.
+
+## Stack
+
+Next.js 16, React 19, TypeScript, Tailwind CSS v4, Motion, Payload CMS 3, Neon Postgres, S3, Postmark, Vitest, GitHub Actions, Vercel.

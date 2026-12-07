@@ -1,0 +1,25 @@
+---
+title: "HNR Tech - Next.js ve Payload CMS ile Pazarlama Sitesi"
+description: "HNR Tech sitesinin WordPress'ten taşınmasına liderlik ettim: Postgres üzerinde Next.js 16 ve Payload CMS, CMS düzenlemesi temizleyene kadar önbellekte kalan sayfalar ve Vercel koltuğu gerektirmeyen GitHub Actions dağıtımları."
+url: https://www.hnrtech.com/
+date: 2026-09-14
+published: true
+company: Testlify
+---
+
+[HNR Tech](https://www.hnrtech.com/), müşterilerinin çalışma saatlerinde çalışan Hindistan'daki uzaktan personeli 41 rolde sağlar. Üç kişilik ekiple sitenin WordPress'ten taşınmasına liderlik ettim: mimariyi kurdum, depoyu yönettim ve 36 PR'ın 34'ünü merge ettim. Bu temel üzerinde ekip arkadaşlarım sayfaları, lead formunu ve SEO çalışmasını geliştirdi.
+
+## Ne geliştirdim
+
+- **Mimari:** Cache Components ile Next.js 16 ve Postgres üzerinde Payload CMS 3, Testlify'ın kendi pazarlama sitesinin kurallarına göre. Sayfalar `forever` önbellek profilini kullanır: yalnızca bir Payload `afterChange` hook'u etiketlerini temizlediğinde yeniden render edilir, asla zamanlayıcıyla değil.
+- **Veritabanı ve migration'lar:** `push: false` nedeniyle bir migration commit edilene kadar canlıda hiç tablo yoktu. İlk migration'ı ekledim (14 tablo, geçici bir Postgres'te up/down/up doğrulandı) ve önizlemeler aynı veritabanını paylaştığı için build sırasındaki migration'ları yalnızca canlıyla sınırladım.
+- **GitHub Actions ile dağıtım:** Her Vercel CLI komutu `/v2/user` çağırır ve proje kapsamlı token bunu okuyamaz, bu yüzden `vercel link` başarısız oluyordu. Artık dağıtım commit'ten Vercel REST API ile oluşturulup hazır olana kadar sorgulanıyor, böylece commit yapanların Vercel koltuğuna ihtiyacı yok. CI tip kontrolü, birim testleri, lint ve geçici bir Postgres'e karşı build çalıştırır.
+- **Güvenlik yamaları:** Next.js'i 16.3.5'ten 16.3.8'e (`next/og` içinde RCE, önbellek zehirlenmesi) ve Payload'ı 3.89'dan 3.90.2'ye, gereken şema migration'ıyla birlikte yükselttim. `npm audit`: 0 kritik.
+
+## Neden önemliydi
+
+Yazılar, sözlük terimleri ve CMS sayfaları dağıtım olmadan yayınlandığı anda canlıya çıkar ve her sayfa bir şey değişene kadar statik kalır. Ekipteki herkes Vercel koltuğu olmadan yayın yapabilir ve hiçbir önizleme canlı veritabanını migrate edemez.
+
+## Stack
+
+Next.js 16, React 19, TypeScript, Tailwind CSS v4, Motion, Payload CMS 3, Neon Postgres, S3, Postmark, Vitest, GitHub Actions, Vercel.
