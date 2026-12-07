@@ -1,0 +1,25 @@
+---
+title: "Meetlify - Site de Marketing de Pré-lançamento e Lista de Espera"
+description: "Liderei a construção do site de pré-lançamento da Meetlify: Next.js 16 com Payload CMS embutido, uma lista de espera que sobrevive a uma queda do banco de dados e deploys via GitHub Actions condicionados à CI."
+url: https://meetlify.io/
+date: 2026-11-11
+published: true
+company: Testlify
+---
+
+[Meetlify](https://meetlify.io/) é um calendário de reuniões e anotador com IA para líderes de equipe, com agentes para contratação, vendas, pesquisa e reuniões de equipe. Antes do lançamento, o site tem uma única função: encher a lista de espera. Liderei o repositório para uma equipe de quatro pessoas, fiz o merge de 17 dos 18 PRs e construí eu mesmo o CMS e o pipeline de deploy. Do primeiro commit aos deploys de produção condicionados à CI foram 12 dias.
+
+## O que construí
+
+- **Payload CMS dentro do app Next.js:** admin em `/admin`, editor Lexical, coleções de posts, categorias e glossário, mídia no Vercel Blob. Mudanças de schema só por migrações versionadas (`push: false`); a produção migra antes de cada build.
+- **Lista de espera no Payload:** movi os cadastros para uma coleção do Payload no Neon Postgres, mantendo a proteção: se a escrita no banco falhar mas o Postmark enviar, o visitante ainda vê sucesso e o e-mail para a equipe chega marcado `[NOT SAVED]`.
+- **Blog com cache por tags:** as páginas de marketing são estáticas. As leituras do blog ficam em cache por tag e os hooks das coleções as invalidam ao publicar, então as edições entram no ar sem deploy.
+- **Deploys pelo GitHub Actions:** a integração Git da Vercel bloqueava deploys de autores fora do time da Vercel, então a maioria dos previews de PR nunca saía. Movi os deploys para o Actions com um token do time. Previews são gerados com o label `deploy-preview`, o que eliminou builds duplicados. O plano gratuito do GitHub não protege branches em repos privados, então a produção roda lint e build primeiro e só faz deploy de merges feitos por mim.
+
+## Por que importou
+
+Antes do lançamento, cada cadastro conta. O marketing publica sem deploy, uma queda do banco não perde cadastros e nada chega à produção sem passar na CI.
+
+## Stack
+
+Next.js 16, React 19, TypeScript, Tailwind CSS v4, Motion, Payload CMS 3, Neon Postgres, Vercel Blob, Postmark, GitHub Actions, Vercel.

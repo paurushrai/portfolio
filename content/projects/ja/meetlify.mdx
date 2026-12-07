@@ -1,0 +1,25 @@
+---
+title: "Meetlify - ローンチ前マーケティングサイトとウェイトリスト"
+description: "Meetlify のローンチ前サイト構築をリード。Payload CMS を組み込んだ Next.js 16、データベース障害でも登録を失わないウェイトリスト、CI でゲートした GitHub Actions デプロイ。"
+url: https://meetlify.io/
+date: 2026-11-11
+published: true
+company: Testlify
+---
+
+[Meetlify](https://meetlify.io/) はチームリード向けのミーティングカレンダー兼 AI 議事録ツールで、採用、営業、リサーチ、チームミーティング向けのエージェントを備える。ローンチ前のサイトの役割はひとつ、ウェイトリストを埋めること。4 人チームのリポジトリをリードし、18 件中 17 件の PR をマージし、CMS とデプロイパイプラインは自分で構築した。最初のコミットから CI ゲート付きの本番デプロイまで 12 日。
+
+## 作ったもの
+
+- **Next.js アプリ内の Payload CMS:** 管理画面は `/admin`、Lexical エディタ、投稿・カテゴリ・用語集のコレクション、メディアは Vercel Blob。スキーマ変更はコミット済みマイグレーションのみ (`push: false`)。本番は毎回ビルド前にマイグレーションする。
+- **Payload 上のウェイトリスト:** 登録を Neon Postgres 上の Payload コレクションへ移行し、フェイルセーフは維持。DB 書き込みが失敗しても Postmark が送信できれば、訪問者には成功が表示され、チーム宛メールに `[NOT SAVED]` が付く。
+- **キャッシュタグ付きブログ:** マーケティングページは静的。ブログの読み込みはタグ単位でキャッシュし、公開時にコレクションフックがパージするので、デプロイなしで反映される。
+- **GitHub Actions からのデプロイ:** Vercel の Git 連携は Vercel チーム外のコミッターのデプロイをブロックしており、PR プレビューの大半が出ていなかった。チームスコープのトークンで Actions からデプロイする形に変更。プレビューは `deploy-preview` ラベルで作成し、重複ビルドをなくした。GitHub 無料プランではプライベートリポジトリにブランチ保護がないため、本番は先に lint とビルドを実行し、自分がマージしたものだけをデプロイする。
+
+## なぜ意味があったか
+
+ローンチ前は登録 1 件ごとに価値がある。マーケティングはデプロイなしで公開でき、DB 障害でも登録は失われず、CI を通らない変更は本番に届かない。
+
+## Stack
+
+Next.js 16, React 19, TypeScript, Tailwind CSS v4, Motion, Payload CMS 3, Neon Postgres, Vercel Blob, Postmark, GitHub Actions, Vercel.

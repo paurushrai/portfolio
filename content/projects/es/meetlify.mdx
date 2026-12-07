@@ -1,0 +1,25 @@
+---
+title: "Meetlify - Sitio de Marketing Prelanzamiento y Lista de Espera"
+description: "Lideré el desarrollo del sitio de prelanzamiento de Meetlify: Next.js 16 con Payload CMS integrado, una lista de espera que sobrevive a una caída de la base de datos y despliegues con GitHub Actions controlados por CI."
+url: https://meetlify.io/
+date: 2026-11-11
+published: true
+company: Testlify
+---
+
+[Meetlify](https://meetlify.io/) es un calendario de reuniones y tomador de notas con IA para líderes de equipo, con agentes para contratación, ventas, investigación y reuniones de equipo. Antes del lanzamiento, el sitio tiene un solo trabajo: llenar la lista de espera. Lideré el repositorio para un equipo de cuatro personas, hice merge de 17 de sus 18 PRs y construí yo mismo el CMS y el pipeline de despliegue. Del primer commit a despliegues de producción controlados por CI pasaron 12 días.
+
+## Lo que construí
+
+- **Payload CMS dentro de la app Next.js:** Admin en `/admin`, editor Lexical, colecciones de posts, categorías y glosario, medios en Vercel Blob. Los cambios de esquema solo entran por migraciones versionadas (`push: false`); producción migra antes de cada build.
+- **Lista de espera en Payload:** Moví los registros a una colección de Payload sobre Neon Postgres, conservando el respaldo: si falla la escritura en la base de datos pero Postmark envía, el visitante igual ve éxito y el correo al equipo llega marcado `[NOT SAVED]`.
+- **Blog con caché por etiquetas:** Las páginas de marketing son estáticas. Las lecturas del blog se cachean por etiqueta y los hooks de las colecciones las purgan al publicar, así los cambios salen sin desplegar.
+- **Despliegues desde GitHub Actions:** La integración Git de Vercel bloqueaba despliegues de autores fuera del equipo de Vercel, así que la mayoría de previews de PR nunca salieron. Moví los despliegues a Actions con un token del equipo. Los previews se construyen con la etiqueta `deploy-preview`, lo que eliminó builds duplicados. El plan gratuito de GitHub no protege ramas en repos privados, así que producción corre lint y build primero y solo despliega merges hechos por mí.
+
+## Por qué importó
+
+Antes del lanzamiento, cada registro cuenta. Marketing publica sin desplegar, una caída de la base de datos no pierde registros y nada llega a producción sin pasar CI.
+
+## Stack
+
+Next.js 16, React 19, TypeScript, Tailwind CSS v4, Motion, Payload CMS 3, Neon Postgres, Vercel Blob, Postmark, GitHub Actions, Vercel.
