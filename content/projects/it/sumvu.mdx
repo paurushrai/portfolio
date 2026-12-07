@@ -1,0 +1,28 @@
+---
+title: "Sumvu - Sito Pre-lancio e Payload CMS"
+description: "Ho guidato lo sviluppo del sito pre-lancio di Sumvu: un port in Next.js 16 di un handoff statico, Payload CMS con una migrazione dei dati reversibile e le correzioni in produzione che hanno portato le iscrizioni nel database."
+url: https://www.sumvu.com/
+date: 2026-11-10
+published: true
+company: Testlify
+coverImage: /projects/sumvu/cover.jpg
+---
+
+[Sumvu](https://www.sumvu.com/) tiene traccia di ogni abbonamento cloud, AI e software che un'azienda paga, fino al singolo servizio e funzionalità. Il sito pre-lancio raccoglie iscrizioni alla lista d'attesa e richieste di integrazione. Ho guidato il repository per un team di quattro persone, fatto il merge di 9 delle sue 12 PR e costruito io stesso il livello CMS. Dal boilerplate a un sito con CMS sono bastati quattro giorni, e la configurazione è diventata il modello per il sito di [Meetlify](/projects/meetlify).
+
+![Sumvu - Sito Pre-lancio e Payload CMS](/projects/sumvu/cover.jpg)
+
+## Cosa ho realizzato
+
+- **Payload CMS con migrazione reversibile:** Payload 3 dentro l'app Next.js, media su Vercel Blob, 14 lingue nel CMS. I form di lista d'attesa e di richiesta fornitore salvano tramite Payload. La prima migrazione ha rinominato le vecchie tabelle in `legacy_*` e copiato le righe con gli stessi ID, così il passaggio si può annullare.
+- **Fix del loop di login dell'admin:** dopo il login il browser inviava oltre 600 richieste `/admin/login?_rsc=`. Il flag globale `partialPrefetching` di Next 16.4 continuava a richiedere la rotta invece di seguire il redirect di Payload. Ho disattivato il flag e l'ho riattivato solo sulle rotte marketing: il login ora fa 1 richiesta.
+- **Schema indipendente dall'ambiente:** il plugin Vercel Blob aggiunge la colonna `_objectKey` solo se il suo token è impostato, quindi una migrazione generata in locale rompeva gli upload in preview. Ho dichiarato il campo su Media, così lo schema non dipende più da dove viene generata la migrazione.
+- **Iscrizioni che arrivano nel database:** l'integrazione Neon esponeva la stringa di connessione con il prefisso `NEON_SUMVU_`, quindi la produzione non trovava mai il database e ogni iscrizione arrivava solo via email. Risolto, insieme a un preset di framework Vercel non impostato che serviva `/` come 404.
+
+## Perché è stato importante
+
+Una lista d'attesa vale quanto i suoi record. Queste correzioni hanno chiuso i buchi tra locale, preview e produzione che lasciavano le iscrizioni fuori dal database e l'admin inutilizzabile dopo il login.
+
+## Stack
+
+[Next.js](https://nextjs.org/) 16, [React](https://react.dev/) 19, [TypeScript](https://www.typescriptlang.org/), [Payload CMS](https://payloadcms.com/) 3, [Neon](https://neon.com/) Postgres, [Vercel Blob](https://vercel.com/docs/vercel-blob), [Postmark](https://postmarkapp.com/), [GitHub Actions](https://github.com/features/actions), [Vercel](https://vercel.com/).

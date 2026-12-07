@@ -1,0 +1,28 @@
+---
+title: "Sumvu - Pre-launch Site & Payload CMS"
+description: "Led the build of Sumvu's pre-launch site: a Next.js 16 port of a static handoff, Payload CMS with a reversible data migration, and the production fixes that got waitlist signups into the database."
+url: https://www.sumvu.com/
+date: 2026-11-10
+published: true
+company: Testlify
+coverImage: /projects/sumvu/cover.jpg
+---
+
+[Sumvu](https://www.sumvu.com/) tracks every cloud, AI, and software subscription a company pays for, down to each service and feature. Its pre-launch site collects waitlist signups and integration requests. I led the repository for a four-person team, merged 9 of its 12 PRs, and built the CMS layer myself. Boilerplate to a CMS-backed site took four days, and the setup became the template for the [Meetlify](/projects/meetlify) site.
+
+![Sumvu - Pre-launch Site & Payload CMS](/projects/sumvu/cover.jpg)
+
+## What I built
+
+- **Payload CMS with a reversible migration:** Payload 3 inside the Next.js app, media on Vercel Blob, 14 CMS locales. Waitlist and provider-request forms save through Payload. The first migration renamed the old tables to `legacy_*` and copied their rows with the same IDs, so the switch can be rolled back.
+- **Admin login loop fix:** After login, the browser fired 600+ `/admin/login?_rsc=` requests. Next 16.4's global `partialPrefetching` flag kept refetching the route instead of following Payload's redirect. Turned the flag off and opted only the marketing routes back in: login now makes 1 request.
+- **Environment-proof schema:** The Vercel Blob plugin adds the `_objectKey` column only when its token is set, so a migration generated locally broke uploads on preview. Declared the field on Media, so the schema no longer depends on where the migration runs.
+- **Signups that reach the database:** The Neon integration exposed the connection string under a `NEON_SUMVU_` prefix, so production never found the database and every signup fell back to email only. Fixed that, plus an unset Vercel framework preset that served `/` as a 404.
+
+## Why it mattered
+
+A waitlist is only as good as its records. These fixes closed the gaps between local, preview, and production that left signups out of the database and the admin unusable after login.
+
+## Stack
+
+[Next.js](https://nextjs.org/) 16, [React](https://react.dev/) 19, [TypeScript](https://www.typescriptlang.org/), [Payload CMS](https://payloadcms.com/) 3, [Neon](https://neon.com/) Postgres, [Vercel Blob](https://vercel.com/docs/vercel-blob), [Postmark](https://postmarkapp.com/), [GitHub Actions](https://github.com/features/actions), [Vercel](https://vercel.com/).

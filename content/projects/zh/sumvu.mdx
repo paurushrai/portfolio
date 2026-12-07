@@ -1,0 +1,28 @@
+---
+title: "Sumvu: 上线前网站与 Payload CMS"
+description: "主导 Sumvu 上线前网站的构建：将静态交付稿移植到 Next.js 16，搭建带可回滚数据迁移的 Payload CMS，并修复了让候补报名真正写入数据库的生产问题。"
+url: https://www.sumvu.com/
+date: 2026-11-10
+published: true
+company: Testlify
+coverImage: /projects/sumvu/cover.jpg
+---
+
+[Sumvu](https://www.sumvu.com/) 追踪公司支付的每一项云、AI 和软件订阅，细化到每个服务和功能。它的上线前网站收集候补报名和集成请求。我负责带领四人团队的代码仓库，合并了 12 个 PR 中的 9 个，并亲自搭建了 CMS 层。从脚手架到接入 CMS 的网站只用了四天，这套配置后来成为 [Meetlify](/projects/meetlify) 网站的模板。
+
+![Sumvu: 上线前网站与 Payload CMS](/projects/sumvu/cover.jpg)
+
+## 我做了什么
+
+- **带可回滚迁移的 Payload CMS：** Payload 3 运行在 Next.js 应用内，媒体存放在 Vercel Blob，CMS 支持 14 种语言。候补名单和服务商申请表单通过 Payload 保存。第一次迁移把旧表重命名为 `legacy_*`，并以相同 ID 复制数据，因此切换可以回滚。
+- **修复后台登录循环：** 登录后浏览器会发出 600 多个 `/admin/login?_rsc=` 请求。Next 16.4 的全局 `partialPrefetching` 开关让路由反复重新获取，而不是跟随 Payload 的重定向。我关闭了该开关，只在营销页面路由上重新启用：现在登录只发 1 个请求。
+- **与环境无关的数据库结构：** Vercel Blob 插件只有在设置了令牌时才添加 `_objectKey` 列，所以本地生成的迁移会导致预览环境上传失败。我在 Media 上直接声明该字段，数据库结构不再取决于迁移在哪里生成。
+- **真正写入数据库的报名：** Neon 集成以 `NEON_SUMVU_` 前缀提供连接字符串，导致生产环境始终找不到数据库，每条报名都只停留在邮件里。我修复了这个问题，同时修复了未设置的 Vercel 框架预设导致 `/` 返回 404 的问题。
+
+## 为什么它有意义
+
+候补名单的价值取决于记录是否可靠。这些修复弥合了本地、预览和生产环境之间的差异，正是这些差异让报名进不了数据库、登录后后台无法使用。
+
+## 技术栈
+
+[Next.js](https://nextjs.org/) 16, [React](https://react.dev/) 19, [TypeScript](https://www.typescriptlang.org/), [Payload CMS](https://payloadcms.com/) 3, [Neon](https://neon.com/) Postgres, [Vercel Blob](https://vercel.com/docs/vercel-blob), [Postmark](https://postmarkapp.com/), [GitHub Actions](https://github.com/features/actions), [Vercel](https://vercel.com/).

@@ -1,0 +1,28 @@
+---
+title: "Sumvu - ローンチ前サイトと Payload CMS"
+description: "Sumvu のローンチ前サイト構築をリード。静的ハンドオフの Next.js 16 への移植、可逆なデータ移行を伴う Payload CMS、ウェイトリスト登録をデータベースに確実に保存させた本番修正。"
+url: https://www.sumvu.com/
+date: 2026-11-10
+published: true
+company: Testlify
+coverImage: /projects/sumvu/cover.jpg
+---
+
+[Sumvu](https://www.sumvu.com/) は、企業が支払うクラウド、AI、ソフトウェアのサブスクリプションを、サービスや機能単位まで追跡する。ローンチ前のサイトはウェイトリスト登録と連携リクエストを集める。4 人チームのリポジトリをリードし、12 件中 9 件の PR をマージし、CMS レイヤーは自分で構築した。ボイラープレートから CMS 付きサイトまで 4 日で、この構成はその後 [Meetlify](/projects/meetlify) サイトのテンプレートになった。
+
+![Sumvu - ローンチ前サイトと Payload CMS](/projects/sumvu/cover.jpg)
+
+## 作ったもの
+
+- **可逆なマイグレーション付き Payload CMS:** Next.js アプリ内に Payload 3、メディアは Vercel Blob、CMS は 14 言語。ウェイトリストとプロバイダー申請のフォームは Payload 経由で保存する。最初のマイグレーションで旧テーブルを `legacy_*` にリネームし、同じ ID のまま行をコピーしたので、切り替えはロールバックできる。
+- **管理画面のログインループ修正:** ログイン後、ブラウザが `/admin/login?_rsc=` を 600 回以上リクエストしていた。Next 16.4 のグローバルな `partialPrefetching` フラグが、Payload のリダイレクトに従わずルートを再取得し続けていた。フラグを無効にし、マーケティング側のルートだけ再度有効化。ログインのリクエストは 1 回になった。
+- **環境に依存しないスキーマ:** Vercel Blob プラグインはトークンがあるときだけ `_objectKey` カラムを追加するため、ローカルで生成したマイグレーションではプレビューのアップロードが壊れていた。Media にフィールドを宣言し、マイグレーションをどこで生成してもスキーマが変わらないようにした。
+- **確実に DB に届く登録:** Neon 連携は接続文字列を `NEON_SUMVU_` プレフィックス付きで渡しており、本番は DB を見つけられず、登録はすべてメールだけになっていた。これを修正し、未設定だった Vercel のフレームワークプリセットが `/` を 404 で返していた問題も直した。
+
+## なぜ意味があったか
+
+ウェイトリストの価値は記録の確かさで決まる。これらの修正で、登録が DB に入らず、ログイン後に管理画面が使えなくなっていたローカル・プレビュー・本番間のずれを解消した。
+
+## Stack
+
+[Next.js](https://nextjs.org/) 16, [React](https://react.dev/) 19, [TypeScript](https://www.typescriptlang.org/), [Payload CMS](https://payloadcms.com/) 3, [Neon](https://neon.com/) Postgres, [Vercel Blob](https://vercel.com/docs/vercel-blob), [Postmark](https://postmarkapp.com/), [GitHub Actions](https://github.com/features/actions), [Vercel](https://vercel.com/).
