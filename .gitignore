@@ -50,3 +50,5 @@ next-env.d.ts
 docs/
 /docs
 *.docx
+# Written by next build (experimental.agentUpgrade); not project instructions
+AGENTS.md
