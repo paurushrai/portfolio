@@ -1,0 +1,25 @@
+---
+title: "HNR Tech - Next.js と Payload CMS のマーケティングサイト"
+description: "HNR Tech のサイトを WordPress から移行するプロジェクトをリード。Postgres 上の Next.js 16 と Payload CMS、CMS の更新でパージされるまでキャッシュされるページ、Vercel シート不要の GitHub Actions デプロイ。"
+url: https://www.hnrtech.com/
+date: 2026-09-14
+published: true
+company: Testlify
+---
+
+[HNR Tech](https://www.hnrtech.com/) は、クライアントの勤務時間に合わせて働くインドのリモート人材を 41 職種で提供している。3 人チームで WordPress からのサイト移行をリードし、アーキテクチャを設計し、リポジトリを運営し、36 件中 34 件の PR をマージした。その土台の上で、チームメンバーがページ、リードフォーム、SEO を作った。
+
+## 作ったもの
+
+- **アーキテクチャ:** Cache Components を使った Next.js 16 と Postgres 上の Payload CMS 3。Testlify 自身のマーケティングサイトの規約に合わせた。ページは `forever` キャッシュプロファイルを使い、Payload の `afterChange` フックがタグをパージしたときだけ再レンダリングされる。タイマーでは再生成しない。
+- **データベースとマイグレーション:** `push: false` のため、マイグレーションがコミットされるまで本番にはテーブルがなかった。初期マイグレーションを追加し (14 テーブル、使い捨て Postgres で up/down/up を確認)、プレビューも同じ DB を使うため、ビルド時のマイグレーションは本番のみに限定した。
+- **GitHub Actions からのデプロイ:** Vercel CLI の全コマンドは `/v2/user` を呼ぶが、プロジェクトスコープのトークンでは読めず、`vercel link` が失敗していた。Vercel の REST API でコミットからデプロイを作成し、準備完了までポーリングする形に変更。コミットする人に Vercel シートは不要になった。CI は型チェック、ユニットテスト、lint、使い捨て Postgres でのビルドを実行する。
+- **セキュリティパッチ:** Next.js を 16.3.5 から 16.3.8 (`next/og` の RCE、キャッシュポイズニング)、Payload を 3.89 から 3.90.2 に更新し、必要なスキーマのマイグレーションも追加。`npm audit`: critical 0 件。
+
+## なぜ意味があったか
+
+投稿、用語集、CMS ページは公開するだけでデプロイなしに反映され、各ページは変更があるまで静的なまま。チームの誰でも Vercel シートなしでリリースでき、プレビューが本番 DB をマイグレーションすることはない。
+
+## Stack
+
+Next.js 16, React 19, TypeScript, Tailwind CSS v4, Motion, Payload CMS 3, Neon Postgres, S3, Postmark, Vitest, GitHub Actions, Vercel.

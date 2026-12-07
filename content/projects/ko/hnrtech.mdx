@@ -1,0 +1,25 @@
+---
+title: "HNR Tech - Next.js와 Payload CMS 기반 마케팅 사이트"
+description: "HNR Tech 사이트의 WordPress 이전을 리드했다. Postgres 위의 Next.js 16과 Payload CMS, CMS 수정으로 퍼지될 때까지 캐시되는 페이지, Vercel 시트 없이 가능한 GitHub Actions 배포."
+url: https://www.hnrtech.com/
+date: 2026-09-14
+published: true
+company: Testlify
+---
+
+[HNR Tech](https://www.hnrtech.com/)는 고객의 근무 시간에 맞춰 일하는 인도의 원격 인력을 41개 직무로 제공한다. 3인 팀과 함께 사이트의 WordPress 이전을 리드하며 아키텍처를 세우고, 저장소를 운영하고, 36개 PR 중 34개를 머지했다. 그 기반 위에서 팀원들이 페이지, 리드 폼, SEO 작업을 만들었다.
+
+## 내가 만든 것
+
+- **아키텍처:** Cache Components를 쓰는 Next.js 16과 Postgres 위의 Payload CMS 3로, Testlify 자체 마케팅 사이트의 규칙을 따랐다. 페이지는 `forever` 캐시 프로필을 써서 Payload `afterChange` 훅이 태그를 퍼지할 때만 다시 렌더링되고, 타이머로는 절대 갱신되지 않는다.
+- **데이터베이스와 마이그레이션:** `push: false` 때문에 마이그레이션이 커밋되기 전까지 프로덕션에는 테이블이 없었다. 초기 마이그레이션을 추가하고(14개 테이블, 일회용 Postgres에서 up/down/up 검증), 프리뷰도 같은 DB를 쓰므로 빌드 시 마이그레이션은 프로덕션에서만 돌게 했다.
+- **GitHub Actions 배포:** Vercel CLI의 모든 명령은 `/v2/user`를 호출하는데 프로젝트 범위 토큰으로는 읽을 수 없어 `vercel link`가 실패했다. 이제 Vercel REST API로 커밋에서 배포를 생성하고 준비될 때까지 폴링하므로, 커밋하는 사람에게 Vercel 시트가 필요 없다. CI는 타입 체크, 단위 테스트, lint, 일회용 Postgres 대상 빌드를 실행한다.
+- **보안 패치:** Next.js를 16.3.5에서 16.3.8로(`next/og` RCE, 캐시 포이즈닝), Payload를 3.89에서 3.90.2로 올리고 필요한 스키마 마이그레이션을 추가했다. `npm audit`: critical 0건.
+
+## 왜 중요했나
+
+게시물, 용어집, CMS 페이지는 게시하면 배포 없이 반영되고, 모든 페이지는 변경이 있을 때까지 정적으로 유지된다. 팀 누구나 Vercel 시트 없이 배포할 수 있고, 프리뷰가 프로덕션 DB를 마이그레이션하는 일은 없다.
+
+## Stack
+
+Next.js 16, React 19, TypeScript, Tailwind CSS v4, Motion, Payload CMS 3, Neon Postgres, S3, Postmark, Vitest, GitHub Actions, Vercel.

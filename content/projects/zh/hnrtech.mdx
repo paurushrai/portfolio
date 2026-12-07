@@ -1,0 +1,25 @@
+---
+title: "HNR Tech: 基于 Next.js 和 Payload CMS 的营销网站"
+description: "主导 HNR Tech 网站从 WordPress 迁出：Postgres 上的 Next.js 16 和 Payload CMS，页面一直缓存直到 CMS 修改将其清除，以及无需 Vercel 席位的 GitHub Actions 部署。"
+url: https://www.hnrtech.com/
+date: 2026-09-14
+published: true
+company: Testlify
+---
+
+[HNR Tech](https://www.hnrtech.com/) 为客户提供在客户工作时间上班的印度远程员工，覆盖 41 个岗位。我带领一个三人团队将网站从 WordPress 迁出：搭建架构、负责代码仓库，并合并了 36 个 PR 中的 34 个。团队成员在这个基础上完成了页面、线索表单和 SEO 工作。
+
+## 我做了什么
+
+- **架构：** 使用 Cache Components 的 Next.js 16，加上 Postgres 上的 Payload CMS 3，沿用 Testlify 自家营销网站的约定。页面使用 `forever` 缓存配置：只有 Payload 的 `afterChange` 钩子清除其标签时才重新渲染，从不按定时器刷新。
+- **数据库与迁移：** 由于 `push: false`，在提交迁移之前生产环境没有任何表。我添加了初始迁移（14 张表，在临时 Postgres 上验证了 up/down/up），并把构建时迁移限制在生产环境，因为预览环境共用同一个数据库。
+- **通过 GitHub Actions 部署：** Vercel CLI 的每条命令都会调用 `/v2/user`，而项目级令牌无权读取，导致 `vercel link` 失败。现在通过 Vercel REST API 从提交创建部署并轮询到就绪，提交者无需 Vercel 席位。CI 运行类型检查、单元测试、lint，以及基于临时 Postgres 的构建。
+- **安全补丁：** 将 Next.js 从 16.3.5 升级到 16.3.8（`next/og` 中的 RCE、缓存投毒），Payload 从 3.89 升级到 3.90.2，并补上该版本所需的结构迁移。`npm audit`：0 个严重漏洞。
+
+## 为什么它有意义
+
+文章、术语表词条和 CMS 页面发布即上线，无需部署，每个页面在内容变化前都保持静态。团队任何人都能在没有 Vercel 席位的情况下发布，预览环境也永远不会迁移生产数据库。
+
+## 技术栈
+
+Next.js 16, React 19, TypeScript, Tailwind CSS v4, Motion, Payload CMS 3, Neon Postgres, S3, Postmark, Vitest, GitHub Actions, Vercel.

@@ -1,0 +1,25 @@
+---
+title: "HNR Tech - Site Vitrine sur Next.js & Payload CMS"
+description: "J'ai dirigé la migration du site de HNR Tech hors de WordPress : Next.js 16 et Payload CMS sur Postgres, pages en cache jusqu'à ce qu'une modification dans le CMS les purge, et déploiements GitHub Actions sans sièges Vercel."
+url: https://www.hnrtech.com/
+date: 2026-09-14
+published: true
+company: Testlify
+---
+
+[HNR Tech](https://www.hnrtech.com/) place du personnel à distance en Inde qui travaille aux horaires de ses clients, sur 41 postes. J'ai dirigé la migration de son site hors de WordPress pour une équipe de trois personnes : mise en place de l'architecture, gestion du dépôt, et merge de 34 de ses 36 PR. Sur cette base, mes collègues ont construit les pages, le formulaire de leads et le travail SEO.
+
+## Ce que j'ai construit
+
+- **Architecture :** Next.js 16 avec Cache Components et Payload CMS 3 sur Postgres, selon les conventions du site marketing de Testlify. Les pages utilisent un profil de cache `forever` : elles ne se régénèrent que lorsqu'un hook Payload `afterChange` purge leur tag, jamais sur minuterie.
+- **Base de données et migrations :** avec `push: false`, la production n'avait aucune table tant qu'aucune migration n'était commitée. Ajout de la migration initiale (14 tables, up/down/up vérifié sur un Postgres jetable) et migrations au build limitées à la production, car les previews partagent la même base.
+- **Déploiements via GitHub Actions :** chaque commande de la CLI Vercel appelle `/v2/user`, illisible pour un token de projet, donc `vercel link` échouait. Le déploiement est désormais créé depuis le commit via l'API REST de Vercel et interrogé jusqu'à ce qu'il soit prêt, donc les auteurs n'ont pas besoin de siège Vercel. La CI lance typecheck, tests unitaires, lint et un build sur un Postgres jetable.
+- **Correctifs de sécurité :** Next.js passé de 16.3.5 à 16.3.8 (RCE dans `next/og`, empoisonnement de cache) et Payload de 3.89 à 3.90.2, avec la migration de schéma requise. `npm audit` : 0 critique.
+
+## Pourquoi c'était important
+
+Articles, termes du glossaire et pages CMS sont en ligne dès la publication sans déploiement, et chaque page reste statique jusqu'à un changement. Tout le monde dans l'équipe peut livrer sans siège Vercel, et une preview ne peut jamais migrer la base de production.
+
+## Stack
+
+Next.js 16, React 19, TypeScript, Tailwind CSS v4, Motion, Payload CMS 3, Neon Postgres, S3, Postmark, Vitest, GitHub Actions, Vercel.

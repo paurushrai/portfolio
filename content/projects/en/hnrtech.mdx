@@ -1,0 +1,25 @@
+---
+title: "HNR Tech - Marketing Site on Next.js & Payload CMS"
+description: "Led the rebuild of HNR Tech's marketing site off WordPress: Next.js 16 and Payload CMS on Postgres, pages cached until a CMS edit purges them, and GitHub Actions deploys that need no Vercel seats."
+url: https://www.hnrtech.com/
+date: 2026-09-14
+published: true
+company: Testlify
+---
+
+[HNR Tech](https://www.hnrtech.com/) places remote staff in India who work their clients' hours, across 41 roles. I led the move of its site off WordPress for a three-person team: set up the architecture, ran the repository, and merged 34 of its 36 PRs. Teammates built the pages, the lead form, and the SEO work on that base.
+
+## What I built
+
+- **Architecture:** Next.js 16 with Cache Components and Payload CMS 3 on Postgres, following the conventions of Testlify's own marketing site. Pages use a `forever` cache profile: they re-render only when a Payload `afterChange` hook purges their tag, never on a timer.
+- **Database and migrations:** With `push: false`, production had no tables until a migration was committed. Added the initial migration (14 tables, up/down/up verified on a throwaway Postgres) and limited build-time migrations to production, since previews share the same database.
+- **Deploys from GitHub Actions:** Every Vercel CLI command calls `/v2/user`, which a project-scoped token can't read, so `vercel link` failed. Deploys now create the deployment from the commit through Vercel's REST API and poll it until ready, so commit authors need no Vercel seats. CI runs typecheck, unit tests, lint, and a build against a throwaway Postgres.
+- **Security patching:** Upgraded Next.js 16.3.5 to 16.3.8 (RCE in `next/og`, cache poisoning) and Payload 3.89 to 3.90.2, with the schema migration that release needed. `npm audit`: 0 critical.
+
+## Why it mattered
+
+Posts, glossary terms, and CMS pages go live on publish without a deploy, while every page stays static until something changes. Anyone on the team can ship without a Vercel seat, and a preview can never migrate the production database.
+
+## Stack
+
+Next.js 16, React 19, TypeScript, Tailwind CSS v4, Motion, Payload CMS 3, Neon Postgres, S3, Postmark, Vitest, GitHub Actions, Vercel.
