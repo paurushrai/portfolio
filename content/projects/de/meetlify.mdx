@@ -1,0 +1,25 @@
+---
+title: "Meetlify - Pre-Launch-Marketing-Website & Warteliste"
+description: "Leitung des Builds der Pre-Launch-Website von Meetlify: Next.js 16 mit eingebettetem Payload CMS, eine Warteliste, die einen Datenbankausfall übersteht, und GitHub-Actions-Deploys mit CI-Gate."
+url: https://meetlify.io/
+date: 2026-11-11
+published: true
+company: Testlify
+---
+
+[Meetlify](https://meetlify.io/) ist ein Meeting-Kalender und KI-Notiztool für Teamleads, mit Agenten für Recruiting, Vertrieb, Research und Team-Meetings. Vor dem Launch hat die Website genau eine Aufgabe: die Warteliste füllen. Ich habe das Repository für ein vierköpfiges Team geleitet, 17 der 18 PRs gemergt und CMS sowie Deploy-Pipeline selbst gebaut. Vom ersten Commit bis zu CI-gesicherten Production-Deploys vergingen 12 Tage.
+
+## Was ich gebaut habe
+
+- **Payload CMS in der Next.js-App:** Admin unter `/admin`, Lexical-Editor, Collections für Posts, Kategorien und Glossar, Medien auf Vercel Blob. Schemaänderungen nur über committete Migrationen (`push: false`); Production migriert vor jedem Build.
+- **Warteliste auf Payload:** Anmeldungen in eine Payload-Collection auf Neon Postgres verschoben, mit erhaltenem Fail-Safe: Schlägt der Datenbank-Write fehl, Postmark sendet aber, sieht der Besucher trotzdem eine Bestätigung und die Team-Mail ist mit `[NOT SAVED]` markiert.
+- **Blog mit Cache-Tags:** Marketing-Seiten sind statisch. Blog-Reads werden per Tag gecacht und beim Veröffentlichen von Collection-Hooks invalidiert, sodass Änderungen ohne Deploy live gehen.
+- **Deploys über GitHub Actions:** Die Git-Integration von Vercel blockierte Deploys von Committern außerhalb des Vercel-Teams, daher gingen die meisten PR-Previews nie live. Deploys laufen jetzt über Actions mit einem teamweiten Token. Previews bauen nur mit dem Label `deploy-preview`, was doppelte Builds wegfallen ließ. Der kostenlose GitHub-Plan bietet keinen Branch-Schutz für private Repos, daher führt Production zuerst Lint und Build aus und deployt nur Merges, die ich gemacht habe.
+
+## Warum es wichtig war
+
+Vor dem Launch zählt jede Anmeldung. Marketing veröffentlicht ohne Deploy, ein Datenbankausfall kostet keine Anmeldung, und nichts erreicht Production, ohne die CI zu bestehen.
+
+## Stack
+
+Next.js 16, React 19, TypeScript, Tailwind CSS v4, Motion, Payload CMS 3, Neon Postgres, Vercel Blob, Postmark, GitHub Actions, Vercel.

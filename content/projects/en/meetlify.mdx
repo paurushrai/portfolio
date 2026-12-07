@@ -1,0 +1,25 @@
+---
+title: "Meetlify - Pre-launch Marketing Site & Waitlist"
+description: "Led the build of Meetlify's pre-launch site: Next.js 16 with Payload CMS embedded, a waitlist that survives a database outage, and GitHub Actions deploys gated on CI."
+url: https://meetlify.io/
+date: 2026-11-11
+published: true
+company: Testlify
+---
+
+[Meetlify](https://meetlify.io/) is a meeting calendar and AI note-taker for team leads, with agents for hiring, sales, research, and team meetings. Before launch, the site has one job: fill the waitlist. I led the repository for a four-person team, merged 17 of its 18 PRs, and built the CMS and deploy pipeline myself. First commit to CI-gated production deploys took 12 days.
+
+## What I built
+
+- **Payload CMS inside the Next.js app:** Admin at `/admin`, Lexical editor, posts, categories, and glossary collections, media on Vercel Blob. Schema changes only through committed migrations (`push: false`); production migrates before each build.
+- **Waitlist on Payload:** Moved signups into a Payload collection on Neon Postgres, keeping the fail-safe: if the database write fails but Postmark sends, the visitor still sees success and the team email is flagged `[NOT SAVED]`.
+- **Cache-tagged blog:** Marketing pages are static. Blog reads are cached by tag and purged by collection hooks on publish, so edits go live without a deploy.
+- **Deploys from GitHub Actions:** Vercel's Git integration blocked deploys from committers outside the Vercel team, so most PR previews never shipped. Moved deploys to Actions with a team-scoped token. Previews build on a `deploy-preview` label, which cut duplicate builds. The free GitHub plan has no branch protection on private repos, so production runs lint and build first and deploys only merges made by me.
+
+## Why it mattered
+
+Before launch, every signup counts. Marketing publishes without a deploy, a database outage doesn't drop a signup, and nothing reaches production without passing CI.
+
+## Stack
+
+Next.js 16, React 19, TypeScript, Tailwind CSS v4, Motion, Payload CMS 3, Neon Postgres, Vercel Blob, Postmark, GitHub Actions, Vercel.

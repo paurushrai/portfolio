@@ -1,0 +1,25 @@
+---
+title: "Meetlify - Lansman Öncesi Pazarlama Sitesi ve Bekleme Listesi"
+description: "Meetlify'ın lansman öncesi sitesinin geliştirilmesine liderlik ettim: Payload CMS gömülü Next.js 16, veritabanı kesintisinde kayıt kaybetmeyen bir bekleme listesi ve CI ile korunan GitHub Actions dağıtımları."
+url: https://meetlify.io/
+date: 2026-11-11
+published: true
+company: Testlify
+---
+
+[Meetlify](https://meetlify.io/), ekip liderleri için bir toplantı takvimi ve yapay zekâ not alıcısıdır; işe alım, satış, araştırma ve ekip toplantıları için ajanları vardır. Lansmandan önce sitenin tek bir görevi var: bekleme listesini doldurmak. Dört kişilik ekibin deposuna liderlik ettim, 18 PR'ın 17'sini merge ettim, CMS'i ve dağıtım hattını kendim kurdum. İlk commit'ten CI korumalı canlı dağıtımlara 12 gün sürdü.
+
+## Ne geliştirdim
+
+- **Next.js uygulaması içinde Payload CMS:** `/admin` altında yönetim paneli, Lexical editörü, yazı, kategori ve sözlük koleksiyonları, medya Vercel Blob'da. Şema yalnızca commit edilmiş migration'larla değişir (`push: false`); canlı ortam her build öncesi migrate edilir.
+- **Payload üzerinde bekleme listesi:** Kayıtları Neon Postgres üzerindeki bir Payload koleksiyonuna taşıdım, güvenlik ağını koruyarak: veritabanı yazımı başarısız olsa da Postmark gönderirse ziyaretçi yine başarı görür ve ekibe giden e-posta `[NOT SAVED]` ile işaretlenir.
+- **Önbellek etiketli blog:** Pazarlama sayfaları statiktir. Blog okumaları etiketle önbelleğe alınır ve yayında koleksiyon hook'ları tarafından temizlenir, böylece düzenlemeler dağıtım olmadan yayına girer.
+- **GitHub Actions ile dağıtım:** Vercel'in Git entegrasyonu Vercel ekibi dışındaki commit sahiplerinin dağıtımlarını engelliyordu, bu yüzden PR önizlemelerinin çoğu hiç yayına çıkmadı. Dağıtımları ekip kapsamlı bir token ile Actions'a taşıdım. Önizlemeler `deploy-preview` etiketiyle oluşturuluyor, bu da tekrarlanan build'leri kaldırdı. Ücretsiz GitHub planı özel depolarda dal koruması sunmuyor, bu yüzden canlı ortam önce lint ve build çalıştırıyor ve yalnızca benim yaptığım merge'leri dağıtıyor.
+
+## Neden önemliydi
+
+Lansmandan önce her kayıt önemlidir. Pazarlama dağıtım olmadan yayınlar, veritabanı kesintisi kayıt kaybettirmez ve CI'dan geçmeyen hiçbir şey canlıya ulaşmaz.
+
+## Stack
+
+Next.js 16, React 19, TypeScript, Tailwind CSS v4, Motion, Payload CMS 3, Neon Postgres, Vercel Blob, Postmark, GitHub Actions, Vercel.
