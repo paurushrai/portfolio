@@ -1,0 +1,28 @@
+---
+title: "Sumvu - Lansman Öncesi Site ve Payload CMS"
+description: "Sumvu'nun lansman öncesi sitesinin geliştirilmesine liderlik ettim: statik bir teslimatın Next.js 16 portu, geri alınabilir veri taşımalı Payload CMS ve bekleme listesi kayıtlarını veritabanına ulaştıran canlı ortam düzeltmeleri."
+url: https://www.sumvu.com/
+date: 2026-11-10
+published: true
+company: Testlify
+coverImage: /projects/sumvu/cover.jpg
+---
+
+[Sumvu](https://www.sumvu.com/), bir şirketin ödediği her bulut, yapay zekâ ve yazılım aboneliğini her servis ve özelliğe kadar takip eder. Lansman öncesi site, bekleme listesi kayıtlarını ve entegrasyon taleplerini toplar. Dört kişilik ekibin deposuna liderlik ettim, 12 PR'ın 9'unu merge ettim ve CMS katmanını kendim kurdum. Şablondan CMS destekli siteye dört gün sürdü ve bu kurulum [Meetlify](/projects/meetlify) sitesinin şablonu oldu.
+
+![Sumvu - Lansman Öncesi Site ve Payload CMS](/projects/sumvu/cover.jpg)
+
+## Ne geliştirdim
+
+- **Geri alınabilir migration ile Payload CMS:** Next.js uygulaması içinde Payload 3, medya Vercel Blob'da, CMS'te 14 dil. Bekleme listesi ve sağlayıcı talep formları Payload üzerinden kaydeder. İlk migration eski tabloları `legacy_*` olarak yeniden adlandırdı ve satırlarını aynı ID'lerle kopyaladı, böylece geçiş geri alınabilir.
+- **Yönetici giriş döngüsü düzeltmesi:** Girişten sonra tarayıcı 600'den fazla `/admin/login?_rsc=` isteği gönderiyordu. Next 16.4'ün global `partialPrefetching` bayrağı Payload'ın yönlendirmesini izlemek yerine rotayı tekrar tekrar çekiyordu. Bayrağı kapattım ve yalnızca pazarlama rotalarında yeniden açtım: giriş artık 1 istek yapıyor.
+- **Ortamdan bağımsız şema:** Vercel Blob eklentisi `_objectKey` sütununu yalnızca token tanımlıysa ekler, bu yüzden yerelde üretilen bir migration önizlemedeki yüklemeleri bozuyordu. Alanı Media üzerinde tanımladım, böylece şema migration'ın nerede üretildiğine bağlı değil.
+- **Veritabanına ulaşan kayıtlar:** Neon entegrasyonu bağlantı dizesini `NEON_SUMVU_` önekiyle veriyordu, bu yüzden canlı ortam veritabanını hiç bulamadı ve her kayıt yalnızca e-postada kaldı. Bunu, ayrıca `/` adresini 404 olarak sunan tanımsız Vercel framework ayarını düzelttim.
+
+## Neden önemliydi
+
+Bir bekleme listesi, kayıtları kadar değerlidir. Bu düzeltmeler, kayıtları veritabanı dışında bırakan ve girişten sonra yönetici panelini kullanılamaz yapan yerel, önizleme ve canlı ortam arasındaki boşlukları kapattı.
+
+## Stack
+
+[Next.js](https://nextjs.org/) 16, [React](https://react.dev/) 19, [TypeScript](https://www.typescriptlang.org/), [Payload CMS](https://payloadcms.com/) 3, [Neon](https://neon.com/) Postgres, [Vercel Blob](https://vercel.com/docs/vercel-blob), [Postmark](https://postmarkapp.com/), [GitHub Actions](https://github.com/features/actions), [Vercel](https://vercel.com/).

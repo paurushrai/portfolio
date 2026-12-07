@@ -1,0 +1,28 @@
+---
+title: "Sumvu - 출시 전 사이트와 Payload CMS"
+description: "Sumvu 출시 전 사이트 구축을 리드했다. 정적 핸드오프의 Next.js 16 포팅, 되돌릴 수 있는 데이터 마이그레이션을 갖춘 Payload CMS, 대기자 가입이 데이터베이스에 저장되게 한 프로덕션 수정."
+url: https://www.sumvu.com/
+date: 2026-11-10
+published: true
+company: Testlify
+coverImage: /projects/sumvu/cover.jpg
+---
+
+[Sumvu](https://www.sumvu.com/)는 회사가 지불하는 모든 클라우드, AI, 소프트웨어 구독을 서비스와 기능 단위까지 추적한다. 출시 전 사이트는 대기자 가입과 연동 요청을 모은다. 4인 팀의 저장소를 리드하며 12개 PR 중 9개를 머지했고, CMS 레이어는 직접 만들었다. 보일러플레이트에서 CMS 기반 사이트까지 4일이 걸렸고, 이 구성은 [Meetlify](/projects/meetlify) 사이트의 템플릿이 됐다.
+
+![Sumvu - 출시 전 사이트와 Payload CMS](/projects/sumvu/cover.jpg)
+
+## 내가 만든 것
+
+- **되돌릴 수 있는 마이그레이션을 갖춘 Payload CMS:** Next.js 앱 안의 Payload 3, 미디어는 Vercel Blob, CMS 14개 언어. 대기자와 제공사 요청 폼은 Payload를 통해 저장된다. 첫 마이그레이션에서 기존 테이블 이름을 `legacy_*`로 바꾸고 같은 ID로 행을 복사해, 전환을 되돌릴 수 있게 했다.
+- **관리자 로그인 루프 수정:** 로그인 후 브라우저가 `/admin/login?_rsc=` 요청을 600번 넘게 보냈다. Next 16.4의 전역 `partialPrefetching` 플래그가 Payload의 리다이렉트를 따르지 않고 라우트를 계속 다시 가져왔다. 플래그를 끄고 마케팅 라우트에만 다시 켰다. 이제 로그인은 요청 1번이다.
+- **환경에 독립적인 스키마:** Vercel Blob 플러그인은 토큰이 있을 때만 `_objectKey` 컬럼을 추가해서, 로컬에서 만든 마이그레이션이 프리뷰 업로드를 깨뜨렸다. Media에 필드를 직접 선언해, 마이그레이션을 어디서 만들든 스키마가 같게 했다.
+- **DB에 실제로 저장되는 가입:** Neon 연동이 연결 문자열을 `NEON_SUMVU_` 접두사로 내보내서, 프로덕션은 DB를 찾지 못했고 모든 가입이 이메일로만 남았다. 이를 고쳤고, 설정되지 않은 Vercel 프레임워크 프리셋 때문에 `/`가 404로 나가던 문제도 고쳤다.
+
+## 왜 중요했나
+
+대기자 명단은 기록만큼만 가치가 있다. 이 수정들로 가입이 DB에 빠지고 로그인 후 관리자 화면을 쓸 수 없던 로컬, 프리뷰, 프로덕션 간의 틈을 막았다.
+
+## Stack
+
+[Next.js](https://nextjs.org/) 16, [React](https://react.dev/) 19, [TypeScript](https://www.typescriptlang.org/), [Payload CMS](https://payloadcms.com/) 3, [Neon](https://neon.com/) Postgres, [Vercel Blob](https://vercel.com/docs/vercel-blob), [Postmark](https://postmarkapp.com/), [GitHub Actions](https://github.com/features/actions), [Vercel](https://vercel.com/).
