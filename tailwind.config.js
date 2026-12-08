@@ -56,7 +56,7 @@ module.exports = {
 			},
 			animation: {
 				"fade-in": "fade-in 1s cubic-bezier(0.16, 1, 0.3, 1) both",
-				title: "title 1s cubic-bezier(0.16, 1, 0.3, 1) both",
+				title: "title 3s ease-out forwards",
 				"fade-left": "fade-left 1.2s ease-in-out forwards",
 				"fade-right": "fade-right 1.2s ease-in-out forwards",
 				"nav-hint": "nav-hint 1.4s ease-in-out",
@@ -115,6 +115,10 @@ module.exports = {
 					"0%": {
 						transform: "scale(0.95)",
 						opacity: "0",
+					},
+					"25%": {
+						transform: "scale(0.95)",
+						opacity: "0%",
 					},
 					"100%": {
 						transform: "scale(1)",
