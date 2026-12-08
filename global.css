@@ -166,16 +166,19 @@
   opacity: 0;
   visibility: hidden;
   transform: scale(0.96);
+  /* Hide only after the close animation has played. */
   transition:
     opacity var(--dur-base) var(--ease-out),
     transform var(--dur-base) var(--ease-out),
-    visibility var(--dur-base);
+    visibility 0s linear var(--dur-base);
 }
 
 .menu-pop[data-open="true"] {
   opacity: 1;
   visibility: visible;
   transform: none;
+  /* Visible immediately on open so focus can move into the menu this frame. */
+  transition-delay: 0s;
 }
 
 /* Something new appeared because of what the visitor did (form sent, error). */
