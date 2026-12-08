@@ -38,7 +38,11 @@ export function BlogCard({ blog }: { blog: BlogMeta }) {
 
   return (
     <Card>
-      <Link href={localePath(`/blogs/${blog.slug}`)} className="block h-full">
+      <Link
+        href={localePath(`/blogs/${blog.slug}`)}
+        transitionTypes={["nav-forward"]}
+        className="block h-full"
+      >
         <article className="flex flex-col h-full">
           {blog.coverImage ? (
             <div className="relative w-full overflow-hidden border-b aspect-video border-zinc-800">
@@ -68,7 +72,7 @@ export function BlogCard({ blog }: { blog: BlogMeta }) {
                 {formatDate(blog.date, language)}
               </time>
             </div>
-            <ViewTransition name={toTransitionName("blog-title", blog.slug)}>
+            <ViewTransition name={toTransitionName("blog-title", blog.slug)} share="text-morph">
               <h2 className="z-20 mt-4 text-xl font-medium duration-1000 lg:text-2xl text-zinc-200 group-hover:text-white font-display line-clamp-2">
                 {blog.title}
               </h2>

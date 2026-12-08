@@ -4,6 +4,7 @@ import { Inter } from "next/font/google";
 import LocalFont from "next/font/local";
 import Script from "next/script";
 import { notFound } from "next/navigation";
+import { Navigation } from "../components/nav";
 import { LanguageProvider } from "../i18n/LanguageContext";
 import { LOCALES, DEFAULT_LOCALE, SITE_URL, isLocale, localizedPath } from "../i18n/config";
 
@@ -253,6 +254,8 @@ j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
           Skip to main content
         </a>
         <LanguageProvider locale={locale}>
+          {/* Outside the page templates so it stays put while pages transition. */}
+          <Navigation />
           <div id="main-content">{children}</div>
         </LanguageProvider>
       </body>

@@ -1,5 +1,4 @@
 "use client";
-import { Navigation } from "../../components/nav";
 import Link from "next/link";
 import { ArrowRight, Check } from "lucide-react";
 import { useLanguage } from "../../i18n/LanguageContext";
@@ -19,7 +18,6 @@ export default function ServicesPage() {
 
   return (
     <div className="bg-linear-to-tl from-zinc-900/0 via-zinc-900 to-zinc-900/0 relative pb-24">
-      <Navigation />
 
       <main className="px-6 pt-20 mx-auto max-w-5xl lg:px-8 md:pt-24 lg:pt-32">
 

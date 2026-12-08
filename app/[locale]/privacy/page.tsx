@@ -1,7 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { Footer } from "../../components/footer";
-import { Navigation } from "../../components/nav";
 import {
   type AppLocale,
   DEFAULT_LOCALE,
@@ -53,7 +52,6 @@ export default async function PrivacyPage(props: { params: Promise<{ locale: str
         // biome-ignore lint/security/noDangerouslySetInnerHtml: JSON-LD from trusted app constants, no user input
         dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
       />
-      <Navigation />
 
       <main className="px-6 pt-20 pb-32 mx-auto max-w-4xl lg:px-8 md:pt-24 lg:pt-32">
         {/* Header */}

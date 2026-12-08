@@ -66,7 +66,7 @@ export const Header: React.FC<Props> = ({ blog }) => {
 
           <Link
             href={localePath("/blogs")}
-            transitionTypes={["back"]}
+            transitionTypes={["nav-back"]}
             aria-label="Back to blog"
             className={`duration-200 hover:font-medium ${
               isIntersecting
@@ -93,7 +93,7 @@ export const Header: React.FC<Props> = ({ blog }) => {
                 ))}
               </div>
             ) : null}
-            <ViewTransition name={toTransitionName("blog-title", blog.slug)}>
+            <ViewTransition name={toTransitionName("blog-title", blog.slug)} share="text-morph">
               <h1 className="text-4xl font-bold tracking-tight text-white sm:text-6xl font-display">
                 {blog.title}
               </h1>

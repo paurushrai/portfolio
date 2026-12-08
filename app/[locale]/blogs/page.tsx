@@ -1,6 +1,5 @@
 import { allBlogs } from "contentlayer/generated";
 import type { Metadata } from "next";
-import { Navigation } from "../../components/nav";
 import { type AppLocale, DEFAULT_LOCALE, SITE_URL, alternatesFor, isLocale, localizedPath } from "../../i18n/config";
 import { pickLocalized } from "../../lib/pick-localized";
 import { BlogList } from "./BlogList";
@@ -94,7 +93,6 @@ export default async function BlogsPage(props: { params: Promise<{ locale: strin
         // biome-ignore lint/security/noDangerouslySetInnerHtml: JSON-LD from trusted app constants, no user input
         dangerouslySetInnerHTML={{ __html: JSON.stringify(itemListJsonLd) }}
       />
-      <Navigation />
       <BlogList blogs={blogsMeta} />
     </div>
   );

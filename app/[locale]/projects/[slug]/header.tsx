@@ -73,7 +73,7 @@ export const Header: React.FC<Props> = ({ project }) => {
 
           <Link
             href={localePath("/projects")}
-            transitionTypes={["back"]}
+            transitionTypes={["nav-back"]}
             aria-label="Back to projects"
             className={`duration-200 hover:font-medium ${
               isIntersecting
@@ -97,7 +97,7 @@ export const Header: React.FC<Props> = ({ project }) => {
                 {t.projects.inProgress}
               </span>
             ) : null}
-            <ViewTransition name={toTransitionName("project-title", project.slug)}>
+            <ViewTransition name={toTransitionName("project-title", project.slug)} share="text-morph">
               <h1 className="text-4xl font-bold tracking-tight text-white sm:text-6xl font-display">
                 {project.title}
               </h1>

@@ -1,6 +1,5 @@
 
 import { allProjects } from "contentlayer/generated";
-import { Navigation } from "../../components/nav";
 import { LocaleProjectFilter } from "./LocaleProjectFilter";
 import type { Metadata } from "next";
 import { type AppLocale, DEFAULT_LOCALE, SITE_URL, alternatesFor, isLocale, localizedPath } from "../../i18n/config";
@@ -105,7 +104,6 @@ export default async function ProjectsPage(props: { params: Promise<{ locale: st
         // biome-ignore lint/security/noDangerouslySetInnerHtml: JSON-LD from trusted app constants, no user input
         dangerouslySetInnerHTML={{ __html: JSON.stringify(itemListJsonLd) }}
       />
-      <Navigation />
       <LocaleProjectFilter projects={projectsMeta} />
     </div>
   );

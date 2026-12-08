@@ -120,43 +120,71 @@
   }
 }
 
-/* Route changes: forward navigation rises in, back navigation settles down,
-   so the direction of travel is visible. Shared elements (card title -> page
-   heading, filter cards, tab pill) morph on the same curve. */
+/* Page transitions (classes applied by PageTransition via React <ViewTransition>).
+   Going deeper slides left-to-right in, going back slides the other way, lateral
+   section changes only crossfade. Exit is quick, enter lands on the GSAP-like curve. */
 ::view-transition-group(*) {
   animation-duration: var(--dur-slow);
   animation-timing-function: var(--ease-out);
 }
 
-::view-transition-old(root) {
-  animation: vt-fade-out var(--dur-fast) var(--ease-in-out) both;
+::view-transition-old(.nav-forward) {
+  --slide-offset: -48px;
+  animation:
+    var(--dur-fast) var(--ease-in-out) both vt-fade reverse,
+    var(--dur-slow) var(--ease-out) both vt-slide reverse;
 }
 
-::view-transition-new(root) {
-  animation: vt-rise-in var(--dur-slow) var(--ease-out) both;
+::view-transition-new(.nav-forward) {
+  --slide-offset: 48px;
+  animation:
+    var(--dur-base) var(--ease-out) var(--dur-fast) both vt-fade,
+    var(--dur-slow) var(--ease-out) both vt-slide;
 }
 
-:root:active-view-transition-type(back)::view-transition-new(root) {
-  animation-name: vt-settle-in;
+::view-transition-old(.nav-back) {
+  --slide-offset: 48px;
+  animation:
+    var(--dur-fast) var(--ease-in-out) both vt-fade reverse,
+    var(--dur-slow) var(--ease-out) both vt-slide reverse;
 }
 
-@keyframes vt-fade-out {
-  to {
+::view-transition-new(.nav-back) {
+  --slide-offset: -48px;
+  animation:
+    var(--dur-base) var(--ease-out) var(--dur-fast) both vt-fade,
+    var(--dur-slow) var(--ease-out) both vt-slide;
+}
+
+::view-transition-old(.fade-out) {
+  animation: var(--dur-fast) var(--ease-in-out) both vt-fade reverse;
+}
+
+::view-transition-new(.fade-in) {
+  animation: var(--dur-base) var(--ease-out) var(--dur-fast) both vt-fade;
+}
+
+/* Card title -> page heading. Text is not scaled as a bitmap (that ghosts):
+   the old snapshot hides and the crisp new heading travels with the box. */
+::view-transition-old(.text-morph) {
+  display: none;
+}
+
+::view-transition-new(.text-morph) {
+  animation: none;
+  object-fit: none;
+  object-position: center top;
+}
+
+@keyframes vt-fade {
+  from {
     opacity: 0;
   }
 }
 
-@keyframes vt-rise-in {
+@keyframes vt-slide {
   from {
-    opacity: 0;
-    transform: translateY(8px);
-  }
-}
-
-@keyframes vt-settle-in {
-  from {
-    opacity: 0;
-    transform: translateY(-8px);
+    translate: var(--slide-offset);
   }
 }
 
@@ -183,7 +211,14 @@
 
 /* Something new appeared because of what the visitor did (form sent, error). */
 .enter-rise {
-  animation: vt-rise-in var(--dur-slow) var(--ease-out) both;
+  animation: enter-rise var(--dur-slow) var(--ease-out) both;
+}
+
+@keyframes enter-rise {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {

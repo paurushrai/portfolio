@@ -8,6 +8,9 @@ import { stripLocale } from "../i18n/config";
 import { useLanguage } from "../i18n/LanguageContext";
 import { LanguageSwitcher } from "./LanguageSwitcher";
 
+// Section index pages share this bar; home and detail pages render their own header.
+const PAGES_WITH_NAV = new Set(["/about", "/blogs", "/contact", "/privacy", "/projects", "/services"]);
+
 export const Navigation: React.FC = () => {
   const { t, localePath } = useLanguage();
   const [isIntersecting, setIsIntersecting] = useState(true);
@@ -35,6 +38,8 @@ export const Navigation: React.FC = () => {
 
   const isActive = (href: string) =>
     currentPath === href || currentPath.startsWith(`${href}/`);
+
+  if (!PAGES_WITH_NAV.has(currentPath)) return null;
 
   return (
     <header>
@@ -101,7 +106,7 @@ export const Navigation: React.FC = () => {
 
           <Link
             href={localePath("/")}
-            transitionTypes={["back"]}
+            transitionTypes={["nav-back"]}
             aria-label="Back to home"
             className="duration-200 rounded-sm text-zinc-300 hover:text-zinc-100"
           >
