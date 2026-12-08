@@ -14,8 +14,12 @@ const PAGES_WITH_NAV = new Set(["/about", "/blogs", "/contact", "/privacy", "/pr
 export const Navigation: React.FC = () => {
   const { t, localePath } = useLanguage();
   const [isIntersecting, setIsIntersecting] = useState(true);
-  const [menuOpen, setMenuOpen] = useState(false);
   const currentPath = stripLocale(usePathname() ?? "/");
+  // The bar lives in the layout and survives navigation, so the menu is open only on
+  // the page it was opened on: any route change (home arrow, back gesture) closes it.
+  const [menuOpenOnPath, setMenuOpenOnPath] = useState<string | null>(null);
+  const menuOpen = menuOpenOnPath === currentPath;
+  const setMenuOpen = (open: boolean): void => setMenuOpenOnPath(open ? currentPath : null);
 
   useEffect(() => {
     const handleScroll = () => {
@@ -91,7 +95,7 @@ export const Navigation: React.FC = () => {
 
             <button
               type="button"
-              onClick={() => setMenuOpen((open) => !open)}
+              onClick={() => setMenuOpen(!menuOpen)}
               aria-label={menuOpen ? "Close menu" : "Open menu"}
               aria-expanded={menuOpen}
               className="duration-200 rounded-sm md:hidden text-zinc-300 hover:text-zinc-100"

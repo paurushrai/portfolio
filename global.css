@@ -221,18 +221,23 @@
   }
 }
 
+/* !important is required: the motion rules above (.menu-pop, .enter-rise, the
+   .nav-forward/.nav-back view-transition classes) and inline styles are all more
+   specific than `*` or `::view-transition-*(*)`, so without it they keep moving. */
+/* biome-ignore-start lint/complexity/noImportantStyles: reduced motion must beat every motion rule */
 @media (prefers-reduced-motion: reduce) {
   *,
   ::before,
   ::after {
-    animation-duration: 0.01ms;
-    animation-iteration-count: 1;
-    transition-duration: 0.01ms;
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
   }
 
   ::view-transition-group(*),
   ::view-transition-old(*),
   ::view-transition-new(*) {
-    animation: none;
+    animation: none !important;
   }
 }
+/* biome-ignore-end lint/complexity/noImportantStyles: reduced motion must beat every motion rule */
