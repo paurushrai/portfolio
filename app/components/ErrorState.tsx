@@ -1,7 +1,7 @@
 "use client";
 
 import { ArrowLeft, RefreshCcw } from "lucide-react";
-import Link from "next/link";
+import { Link } from "next-transition-router";
 
 type Props = {
   /** Sentence describing what failed, shown under the heading. */

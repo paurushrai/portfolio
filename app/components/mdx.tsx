@@ -1,7 +1,7 @@
 import { Plus } from "lucide-react";
 import type { MDXComponents } from "mdx/types";
 import Image from "next/image";
-import Link from "next/link";
+import { Link } from "next-transition-router";
 import { useMDXComponent } from "next-contentlayer2/hooks";
 import { useState } from "react";
 

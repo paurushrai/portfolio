@@ -121,9 +121,10 @@
   }
 }
 
-/* Page transitions (classes applied by PageTransition via React <ViewTransition>).
-   Going deeper slides left-to-right in, going back slides the other way, lateral
-   section changes only crossfade. Exit is quick, enter lands on the GSAP-like curve. */
+/* Card and detail transitions (classes applied by PageTransition via React
+   <ViewTransition>). Going deeper slides left-to-right in, going back slides the other
+   way, anything else crossfades. Exit is quick, enter lands on the GSAP-like curve.
+   Main pages use MainPageTransition instead. */
 ::view-transition-group(*) {
   animation-duration: var(--dur-slow);
   animation-timing-function: var(--ease-out);
@@ -155,32 +156,6 @@
   --slide-offset: 48px;
 }
 
-/* Home is the hub: entering a section moves through it (home grows and fades, the
-   section settles in from slightly behind); returning home plays it in reverse. */
-::view-transition-old(.nav-in),
-::view-transition-old(.nav-out) {
-  animation:
-    var(--dur-base) var(--ease-in-out) both vt-fade reverse,
-    var(--dur-slow) var(--ease-out) both vt-scale reverse;
-}
-
-::view-transition-new(.nav-in),
-::view-transition-new(.nav-out) {
-  animation:
-    var(--dur-slow) var(--ease-out) var(--vt-overlap) both vt-fade,
-    var(--dur-slow) var(--ease-out) both vt-scale;
-}
-
-::view-transition-old(.nav-in),
-::view-transition-new(.nav-out) {
-  --scale-from: 1.04;
-}
-
-::view-transition-new(.nav-in),
-::view-transition-old(.nav-out) {
-  --scale-from: 0.97;
-}
-
 ::view-transition-old(.fade-out) {
   animation: var(--dur-base) var(--ease-in-out) both vt-fade reverse;
 }
@@ -189,16 +164,29 @@
   animation: var(--dur-slow) var(--ease-out) var(--vt-overlap) both vt-fade;
 }
 
-/* Card title -> page heading. Text is not scaled as a bitmap (that ghosts):
-   the old snapshot hides and the crisp new heading travels with the box. */
-::view-transition-old(.text-morph) {
-  display: none;
+/* Card title -> page heading. The two rarely match (different wrap, alignment and size),
+   so the browser's own crossfade does the morph: both snapshots ride the moving box and
+   fade over the same span with plus-lighter blending, so the title never dips out. (A
+   faster fade-out than fade-in, or hiding the old title, read as a flash or a blink.) */
+::view-transition-old(.text-morph),
+::view-transition-new(.text-morph) {
+  animation-duration: var(--dur-slow);
+  animation-timing-function: var(--ease-in-out);
 }
 
-::view-transition-new(.text-morph) {
-  animation: none;
-  object-fit: none;
-  object-position: center top;
+/* The morphing title must sit above the page snapshots: the detail page's opaque hero is
+   otherwise drawn over it, hiding the heading until the transition ends. */
+::view-transition-group(.text-morph) {
+  z-index: 1;
+}
+
+/* Titles of the cards not clicked have no partner: they leave and arrive with the page. */
+::view-transition-old(.text-morph):only-child {
+  animation: var(--dur-base) var(--ease-in-out) both vt-fade reverse;
+}
+
+::view-transition-new(.text-morph):only-child {
+  animation: var(--dur-slow) var(--ease-out) var(--vt-overlap) both vt-fade;
 }
 
 @keyframes vt-fade {
@@ -213,10 +201,12 @@
   }
 }
 
-@keyframes vt-scale {
-  from {
-    scale: var(--scale-from);
-  }
+/* MainPageTransition slides the page itself; while it runs, the route swap underneath
+   must not also play a view transition. */
+:root[data-page-transition]::view-transition-group(*),
+:root[data-page-transition]::view-transition-old(*),
+:root[data-page-transition]::view-transition-new(*) {
+  animation: none;
 }
 
 /* Menus stay mounted so they can animate closed as well as open; visibility

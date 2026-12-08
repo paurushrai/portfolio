@@ -1,7 +1,7 @@
 "use client";
 import { Mail, MessageCircle, Send, CheckCircle, AlertCircle } from "lucide-react";
 import { GithubIcon, LinkedinIcon } from "../../components/icons";
-import Link from "next/link";
+import { Link } from "next-transition-router";
 import type React from "react";
 import { useState } from "react";
 import { Card } from "../../components/card";

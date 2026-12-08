@@ -42,6 +42,7 @@
     "lucide-react": "^1.24.0",
     "next": "16.5.0",
     "next-contentlayer2": "^0.5.8",
+    "next-transition-router": "0.2.11",
     "react": "19.3.0",
     "react-dom": "19.3.0",
     "react-wrap-balancer": "^1.1.0",

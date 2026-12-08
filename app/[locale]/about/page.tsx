@@ -1,6 +1,6 @@
 "use client";
 import { Fragment } from "react";
-import Link from "next/link";
+import { Link } from "next-transition-router";
 import { ArrowRight, Download } from "lucide-react";
 import { useLanguage } from "../../i18n/LanguageContext";
 import { RESUME_URL } from "../../lib/resume";

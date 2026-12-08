@@ -1,5 +1,5 @@
 "use client";
-import Link from "next/link";
+import { Link } from "next-transition-router";
 import { ArrowRight, Check } from "lucide-react";
 import { useLanguage } from "../../i18n/LanguageContext";
 
