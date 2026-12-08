@@ -104,3 +104,97 @@
       "Noto Color Emoji", sans-serif;
   }
 }
+
+/* ============================================================
+   MOTION: every animation must say something (what changed, where
+   it went, or that an action worked). Tokens are the single source
+   for easing and timing; the GSAP-like feel comes from --ease-out.
+   ============================================================ */
+@layer base {
+  :root {
+    --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+    --ease-in-out: cubic-bezier(0.65, 0, 0.35, 1);
+    --dur-fast: 150ms;
+    --dur-base: 250ms;
+    --dur-slow: 450ms;
+  }
+}
+
+/* Route changes: forward navigation rises in, back navigation settles down,
+   so the direction of travel is visible. Shared elements (card title -> page
+   heading, filter cards, tab pill) morph on the same curve. */
+::view-transition-group(*) {
+  animation-duration: var(--dur-slow);
+  animation-timing-function: var(--ease-out);
+}
+
+::view-transition-old(root) {
+  animation: vt-fade-out var(--dur-fast) var(--ease-in-out) both;
+}
+
+::view-transition-new(root) {
+  animation: vt-rise-in var(--dur-slow) var(--ease-out) both;
+}
+
+:root:active-view-transition-type(back)::view-transition-new(root) {
+  animation-name: vt-settle-in;
+}
+
+@keyframes vt-fade-out {
+  to {
+    opacity: 0;
+  }
+}
+
+@keyframes vt-rise-in {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+}
+
+@keyframes vt-settle-in {
+  from {
+    opacity: 0;
+    transform: translateY(-8px);
+  }
+}
+
+/* Menus stay mounted so they can animate closed as well as open; visibility
+   (not just opacity) keeps a closed menu out of focus order and the a11y tree. */
+.menu-pop {
+  opacity: 0;
+  visibility: hidden;
+  transform: scale(0.96);
+  transition:
+    opacity var(--dur-base) var(--ease-out),
+    transform var(--dur-base) var(--ease-out),
+    visibility var(--dur-base);
+}
+
+.menu-pop[data-open="true"] {
+  opacity: 1;
+  visibility: visible;
+  transform: none;
+}
+
+/* Something new appeared because of what the visitor did (form sent, error). */
+.enter-rise {
+  animation: vt-rise-in var(--dur-slow) var(--ease-out) both;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  ::before,
+  ::after {
+    animation-duration: 0.01ms;
+    animation-iteration-count: 1;
+    transition-duration: 0.01ms;
+  }
+
+  ::view-transition-group(*),
+  ::view-transition-old(*),
+  ::view-transition-new(*) {
+    animation: none;
+  }
+}
