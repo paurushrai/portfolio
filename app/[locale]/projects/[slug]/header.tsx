@@ -2,8 +2,8 @@
 import { ArrowLeft } from "lucide-react";
 import Link from "next/link";
 import type React from "react";
-import { useEffect, useRef, useState, ViewTransition } from "react";
-import { toTransitionName } from "@/app/lib/transition-name";
+import { useEffect, useRef, useState } from "react";
+import { MorphTitle } from "@/app/components/morph-title";
 import { useLanguage } from "@/app/i18n/LanguageContext";
 
 type Props = {
@@ -97,11 +97,14 @@ export const Header: React.FC<Props> = ({ project }) => {
                 {t.projects.inProgress}
               </span>
             ) : null}
-            <ViewTransition name={toTransitionName("project-title", project.slug)} share="text-morph">
-              <h1 className="text-4xl font-bold tracking-tight text-white sm:text-6xl font-display">
-                {project.title}
-              </h1>
-            </ViewTransition>
+            <MorphTitle
+              as="h1"
+              kind="project"
+              slug={project.slug}
+              text={project.title}
+              className="text-4xl font-bold tracking-tight text-white sm:text-6xl font-display"
+              isPage
+            />
             <p className="mt-6 text-lg leading-8 text-zinc-300">
               {project.description}
             </p>

@@ -164,28 +164,36 @@
   animation: var(--dur-slow) var(--ease-out) var(--vt-overlap) both vt-fade;
 }
 
-/* Card title -> page heading. The two rarely match (different wrap, alignment and size),
-   so the browser's own crossfade does the morph: both snapshots ride the moving box and
-   fade over the same span with plus-lighter blending, so the title never dips out. (A
-   faster fade-out than fade-in, or hiding the old title, read as a flash or a blink.) */
-::view-transition-old(.text-morph),
-::view-transition-new(.text-morph) {
-  animation-duration: var(--dur-slow);
-  animation-timing-function: var(--ease-in-out);
+/* Card title <-> page heading, word by word (MorphTitle names each word). Every word flies
+   from its card position to its heading position, so a title that wraps in 1.5 lines on
+   the card re-wraps into 2.5 lines in motion, like a GSAP Flip. Each word's old and new
+   snapshots are the same word, so their crossfade is invisible. No stagger: words at
+   different progress points collide where their paths cross. */
+:root {
+  --word-morph-dur: 600ms;
+  /* GSAP power3.inOut: eases out of the card and settles softly into the heading. */
+  --word-morph-ease: cubic-bezier(0.65, 0, 0.35, 1);
 }
 
-/* The morphing title must sit above the page snapshots: the detail page's opaque hero is
-   otherwise drawn over it, hiding the heading until the transition ends. */
-::view-transition-group(.text-morph) {
+/* Above the page snapshots: the detail page's opaque hero would otherwise cover them. */
+::view-transition-group(.title-word) {
   z-index: 1;
+  animation-duration: var(--word-morph-dur);
+  animation-timing-function: var(--word-morph-ease);
 }
 
-/* Titles of the cards not clicked have no partner: they leave and arrive with the page. */
-::view-transition-old(.text-morph):only-child {
+::view-transition-old(.title-word),
+::view-transition-new(.title-word) {
+  animation-duration: var(--word-morph-dur);
+  animation-timing-function: var(--word-morph-ease);
+}
+
+/* Words with no partner (a related-project hop) leave and arrive with the page. */
+::view-transition-old(.title-word):only-child {
   animation: var(--dur-base) var(--ease-in-out) both vt-fade reverse;
 }
 
-::view-transition-new(.text-morph):only-child {
+::view-transition-new(.title-word):only-child {
   animation: var(--dur-slow) var(--ease-out) var(--vt-overlap) both vt-fade;
 }
 

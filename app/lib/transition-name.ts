@@ -1,5 +1,5 @@
 /** Shared-element groups that morph across a view transition. */
-export type TransitionKind = "project-title" | "blog-title" | "project-card";
+export type TransitionKind = "project-word" | "blog-word" | "project-card";
 
 // Everything outside [a-zA-Z0-9-] is escaped, including "_" itself, because "_" marks escapes.
 const ESCAPED_CHARS = /[^a-zA-Z0-9-]/gu;
