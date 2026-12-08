@@ -43,6 +43,7 @@ export function RelatedBlogs({ otherBlogs }: { otherBlogs: Blog[] }) {
         </h2>
         <Link
           href={localePath("/blogs")}
+          transitionTypes={["nav-back"]}
           className="text-sm text-zinc-400 duration-200 hover:text-zinc-100"
         >
           {t.blogs.viewAll} <span aria-hidden="true">&rarr;</span>
