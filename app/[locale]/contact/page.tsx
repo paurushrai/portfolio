@@ -102,7 +102,7 @@ export default function ContactPage() {
         {/* ── Contact Form ── */}
         <section className="max-w-xl">
           {status === "success" ? (
-            <div className="flex flex-col items-start gap-3 p-6 rounded-xl border border-accent-800/60 bg-accent-900/20">
+            <div className="enter-rise flex flex-col items-start gap-3 p-6 rounded-xl border border-accent-800/60 bg-accent-900/20">
               <div className="flex items-center gap-2 text-accent-400">
                 <CheckCircle className="w-5 h-5" />
                 <span className="font-medium text-sm">{c.success.title}</span>
@@ -185,7 +185,7 @@ export default function ContactPage() {
               </div>
 
               {status === "error" && (
-                <div className="flex items-start gap-2 p-3 rounded-lg border border-red-800/60 bg-red-900/20 text-sm text-red-400">
+                <div className="enter-rise flex items-start gap-2 p-3 rounded-lg border border-red-800/60 bg-red-900/20 text-sm text-red-400">
                   <AlertCircle className="w-4 h-4 mt-0.5 shrink-0" />
                   <span>{errorMsg}</span>
                 </div>
@@ -194,7 +194,7 @@ export default function ContactPage() {
               <button
                 type="submit"
                 disabled={status === "loading"}
-                className="flex items-center gap-2 px-5 py-2.5 rounded-full bg-zinc-100 text-zinc-900 text-sm font-medium hover:bg-white disabled:opacity-50 disabled:cursor-not-allowed duration-200"
+                className="flex items-center gap-2 px-5 py-2.5 rounded-full bg-zinc-100 text-zinc-900 text-sm font-medium hover:bg-white active:scale-[0.97] transition-[background-color,transform] disabled:opacity-50 disabled:cursor-not-allowed duration-200"
               >
                 {status === "loading" ? (
                   <>
