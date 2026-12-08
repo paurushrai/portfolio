@@ -1,5 +1,5 @@
 import type React from "react";
-import { useRef } from "react";
+import { useRef, ViewTransition } from "react";
 
 /** Stable identifiers for the project filter tabs. */
 export type CompanyTabId = "all" | "testlify" | "fuelbuddy" | "modocosm" | "personal";
@@ -87,13 +87,19 @@ export function ProjectTabs({
             tabIndex={selected ? 0 : -1}
             onClick={() => onChange(tab.id)}
             onKeyDown={(e) => handleKeyDown(e, index)}
-            className={`rounded-full px-4 py-1.5 text-sm font-medium duration-150 ring-1 ring-inset focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-zinc-100 ${
+            className={`relative rounded-full px-4 py-1.5 text-sm font-medium duration-150 ring-1 ring-inset focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-zinc-100 ${
               selected
-                ? "bg-zinc-100 text-zinc-900 ring-zinc-100"
+                ? "text-zinc-900 ring-zinc-100"
                 : "bg-transparent text-zinc-400 ring-zinc-800 hover:text-zinc-100 hover:ring-zinc-600"
             }`}
           >
-            {tab.label}
+            {selected ? (
+              // One pill, shared name: it slides from the old tab to the new one.
+              <ViewTransition name="project-tab-pill">
+                <span aria-hidden="true" className="absolute inset-0 rounded-full bg-zinc-100" />
+              </ViewTransition>
+            ) : null}
+            <span className="relative">{tab.label}</span>
           </button>
         );
       })}

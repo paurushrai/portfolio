@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, ViewTransition } from "react";
+import { startTransition, useState, ViewTransition } from "react";
 import { toTransitionName } from "../../lib/transition-name";
 import { useLanguage } from "../../i18n/LanguageContext";
 import { Card } from "../../components/card";
@@ -166,7 +166,9 @@ export function LocaleProjectFilter({ projects }: Props) {
               <ProjectTabs
                 tabs={tabs}
                 active={activeTab}
-                onChange={setActiveTab}
+                // In a transition so React runs it as a view transition: the pill and
+                // the cards animate from their old positions to their new ones.
+                onChange={(id) => startTransition(() => setActiveTab(id))}
                 label={t.projects.title}
                 panelId={PROJECT_PANEL_ID}
               />
@@ -182,7 +184,12 @@ export function LocaleProjectFilter({ projects }: Props) {
                       {filteredSorted
                         .filter((_, i) => i % 3 === col)
                         .map((project) => (
-                          <ProjectCard key={project.slug} project={project} />
+                          <ViewTransition
+                            key={project.slug}
+                            name={toTransitionName("project-card", project.slug)}
+                          >
+                            <ProjectCard project={project} />
+                          </ViewTransition>
                         ))}
                     </div>
                   ))}
