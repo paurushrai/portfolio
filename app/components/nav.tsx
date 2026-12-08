@@ -100,6 +100,7 @@ export const Navigation: React.FC = () => {
 
           <Link
             href={localePath("/")}
+            transitionTypes={["back"]}
             aria-label="Back to home"
             className="duration-200 rounded-sm text-zinc-300 hover:text-zinc-100"
           >

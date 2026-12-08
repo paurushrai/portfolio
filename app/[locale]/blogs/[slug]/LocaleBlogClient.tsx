@@ -21,6 +21,7 @@ export function LocaleBlogClient({ blogLocales }: Props) {
     <>
       <Header
         blog={{
+          slug: blog.slug,
           title: blog.title,
           description: blog.description,
           date: String(blog.date),

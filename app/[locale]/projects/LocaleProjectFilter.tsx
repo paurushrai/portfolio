@@ -1,6 +1,7 @@
 "use client";
 
-import { useState } from "react";
+import { useState, ViewTransition } from "react";
+import { toTransitionName } from "../../lib/transition-name";
 import { useLanguage } from "../../i18n/LanguageContext";
 import { Card } from "../../components/card";
 import Link from "next/link";
@@ -124,12 +125,14 @@ export function LocaleProjectFilter({ projects }: Props) {
                         </div>
                         {wipPill(featured.wip)}
                       </div>
-                      <h2
-                        id="featured-post"
-                        className="mt-4 text-3xl font-bold text-zinc-100 group-hover:text-white sm:text-5xl xl:text-6xl font-display"
-                      >
-                        {featured.title}
-                      </h2>
+                      <ViewTransition name={toTransitionName("project-title", featured.slug)}>
+                        <h2
+                          id="featured-post"
+                          className="mt-4 text-3xl font-bold text-zinc-100 group-hover:text-white sm:text-5xl xl:text-6xl font-display"
+                        >
+                          {featured.title}
+                        </h2>
+                      </ViewTransition>
                       <p className="mt-6 sm:mt-8 text-base sm:text-lg leading-8 duration-150 text-zinc-400 group-hover:text-zinc-300 pb-8 lg:pb-12">
                         {toTeaser(featured.description)}
                       </p>

@@ -2,8 +2,10 @@
 
 import { Briefcase } from "lucide-react";
 import Link from "next/link";
+import { ViewTransition } from "react";
 import { Card } from "../../components/card";
 import { useLanguage } from "../../i18n/LanguageContext";
+import { toTransitionName } from "../../lib/transition-name";
 import type { ProjectMeta } from "./page";
 
 const CARD_TEASER_MAX_CHARS = 90;
@@ -36,9 +38,11 @@ export function ProjectCard({ project }: { project: ProjectMeta }) {
               </span>
             ) : null}
           </div>
-          <h2 className="z-20 mt-4 text-xl font-medium duration-1000 lg:text-3xl text-zinc-200 group-hover:text-white font-display">
-            {project.title}
-          </h2>
+          <ViewTransition name={toTransitionName("project-title", project.slug)}>
+            <h2 className="z-20 mt-4 text-xl font-medium duration-1000 lg:text-3xl text-zinc-200 group-hover:text-white font-display">
+              {project.title}
+            </h2>
+          </ViewTransition>
           <p className="z-20 mt-4 text-sm duration-1000 text-zinc-400 group-hover:text-zinc-200">
             {toTeaser(project.description)}
           </p>

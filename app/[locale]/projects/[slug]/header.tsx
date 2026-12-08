@@ -2,11 +2,13 @@
 import { ArrowLeft } from "lucide-react";
 import Link from "next/link";
 import type React from "react";
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState, ViewTransition } from "react";
+import { toTransitionName } from "@/app/lib/transition-name";
 import { useLanguage } from "@/app/i18n/LanguageContext";
 
 type Props = {
   project: {
+    slug: string;
     url?: string;
     title: string;
     description: string;
@@ -71,6 +73,7 @@ export const Header: React.FC<Props> = ({ project }) => {
 
           <Link
             href={localePath("/projects")}
+            transitionTypes={["back"]}
             aria-label="Back to projects"
             className={`duration-200 hover:font-medium ${
               isIntersecting
@@ -94,9 +97,11 @@ export const Header: React.FC<Props> = ({ project }) => {
                 {t.projects.inProgress}
               </span>
             ) : null}
-            <h1 className="text-4xl font-bold tracking-tight text-white sm:text-6xl font-display">
-              {project.title}
-            </h1>
+            <ViewTransition name={toTransitionName("project-title", project.slug)}>
+              <h1 className="text-4xl font-bold tracking-tight text-white sm:text-6xl font-display">
+                {project.title}
+              </h1>
+            </ViewTransition>
             <p className="mt-6 text-lg leading-8 text-zinc-300">
               {project.description}
             </p>
