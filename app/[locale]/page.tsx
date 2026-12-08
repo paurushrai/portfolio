@@ -54,7 +54,7 @@ export default function Home() {
             <li key={item.href}>
               <Link
                 href={localePath(item.href)}
-                transitionTypes={["nav-forward"]}
+                transitionTypes={["nav-in"]}
                 className="group relative text-sm text-zinc-500 duration-500 hover:text-zinc-300"
               >
                 {item.name}
@@ -88,7 +88,7 @@ export default function Home() {
           <div className="flex items-center gap-3 flex-wrap justify-center">
             <Link
               href={localePath("/contact")}
-              transitionTypes={["nav-forward"]}
+              transitionTypes={["nav-in"]}
               className="inline-flex items-center gap-[9px] rounded-full bg-zinc-100 px-4 py-[9px] text-[13.5px] font-semibold tracking-[0.2px] text-zinc-900 transition-[background-color,transform] duration-200 hover:bg-white hover:-translate-y-px active:scale-[0.97]"
             >
               <Send className="w-3.5 h-3.5" />

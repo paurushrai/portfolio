@@ -117,6 +117,7 @@
     --dur-fast: 150ms;
     --dur-base: 250ms;
     --dur-slow: 450ms;
+    --vt-overlap: 60ms;
   }
 }
 
@@ -128,40 +129,64 @@
   animation-timing-function: var(--ease-out);
 }
 
-::view-transition-old(.nav-forward) {
-  --slide-offset: -48px;
+/* Old and new pages overlap (the new one starts fading in 60ms after the old one
+   starts leaving) so there is never a dip to black between them. */
+::view-transition-old(.nav-forward),
+::view-transition-old(.nav-back) {
   animation:
-    var(--dur-fast) var(--ease-in-out) both vt-fade reverse,
+    var(--dur-base) var(--ease-in-out) both vt-fade reverse,
     var(--dur-slow) var(--ease-out) both vt-slide reverse;
 }
 
-::view-transition-new(.nav-forward) {
-  --slide-offset: 48px;
+::view-transition-new(.nav-forward),
+::view-transition-new(.nav-back) {
   animation:
-    var(--dur-base) var(--ease-out) var(--dur-fast) both vt-fade,
+    var(--dur-slow) var(--ease-out) var(--vt-overlap) both vt-fade,
     var(--dur-slow) var(--ease-out) both vt-slide;
 }
 
-::view-transition-old(.nav-back) {
-  --slide-offset: 48px;
-  animation:
-    var(--dur-fast) var(--ease-in-out) both vt-fade reverse,
-    var(--dur-slow) var(--ease-out) both vt-slide reverse;
-}
-
+::view-transition-old(.nav-forward),
 ::view-transition-new(.nav-back) {
   --slide-offset: -48px;
+}
+
+::view-transition-new(.nav-forward),
+::view-transition-old(.nav-back) {
+  --slide-offset: 48px;
+}
+
+/* Home is the hub: entering a section moves through it (home grows and fades, the
+   section settles in from slightly behind); returning home plays it in reverse. */
+::view-transition-old(.nav-in),
+::view-transition-old(.nav-out) {
   animation:
-    var(--dur-base) var(--ease-out) var(--dur-fast) both vt-fade,
-    var(--dur-slow) var(--ease-out) both vt-slide;
+    var(--dur-base) var(--ease-in-out) both vt-fade reverse,
+    var(--dur-slow) var(--ease-out) both vt-scale reverse;
+}
+
+::view-transition-new(.nav-in),
+::view-transition-new(.nav-out) {
+  animation:
+    var(--dur-slow) var(--ease-out) var(--vt-overlap) both vt-fade,
+    var(--dur-slow) var(--ease-out) both vt-scale;
+}
+
+::view-transition-old(.nav-in),
+::view-transition-new(.nav-out) {
+  --scale-from: 1.04;
+}
+
+::view-transition-new(.nav-in),
+::view-transition-old(.nav-out) {
+  --scale-from: 0.97;
 }
 
 ::view-transition-old(.fade-out) {
-  animation: var(--dur-fast) var(--ease-in-out) both vt-fade reverse;
+  animation: var(--dur-base) var(--ease-in-out) both vt-fade reverse;
 }
 
 ::view-transition-new(.fade-in) {
-  animation: var(--dur-base) var(--ease-out) var(--dur-fast) both vt-fade;
+  animation: var(--dur-slow) var(--ease-out) var(--vt-overlap) both vt-fade;
 }
 
 /* Card title -> page heading. Text is not scaled as a bitmap (that ghosts):
@@ -185,6 +210,12 @@
 @keyframes vt-slide {
   from {
     translate: var(--slide-offset);
+  }
+}
+
+@keyframes vt-scale {
+  from {
+    scale: var(--scale-from);
   }
 }
 
