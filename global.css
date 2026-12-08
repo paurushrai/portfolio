@@ -104,3 +104,140 @@
       "Noto Color Emoji", sans-serif;
   }
 }
+
+/* ============================================================
+   MOTION: every animation must say something (what changed, where
+   it went, or that an action worked). Tokens are the single source
+   for easing and timing; the GSAP-like feel comes from --ease-out.
+   ============================================================ */
+@layer base {
+  :root {
+    --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+    --ease-in-out: cubic-bezier(0.65, 0, 0.35, 1);
+    --dur-fast: 150ms;
+    --dur-base: 250ms;
+    --dur-slow: 450ms;
+  }
+}
+
+/* Page transitions (classes applied by PageTransition via React <ViewTransition>).
+   Going deeper slides left-to-right in, going back slides the other way, lateral
+   section changes only crossfade. Exit is quick, enter lands on the GSAP-like curve. */
+::view-transition-group(*) {
+  animation-duration: var(--dur-slow);
+  animation-timing-function: var(--ease-out);
+}
+
+::view-transition-old(.nav-forward) {
+  --slide-offset: -48px;
+  animation:
+    var(--dur-fast) var(--ease-in-out) both vt-fade reverse,
+    var(--dur-slow) var(--ease-out) both vt-slide reverse;
+}
+
+::view-transition-new(.nav-forward) {
+  --slide-offset: 48px;
+  animation:
+    var(--dur-base) var(--ease-out) var(--dur-fast) both vt-fade,
+    var(--dur-slow) var(--ease-out) both vt-slide;
+}
+
+::view-transition-old(.nav-back) {
+  --slide-offset: 48px;
+  animation:
+    var(--dur-fast) var(--ease-in-out) both vt-fade reverse,
+    var(--dur-slow) var(--ease-out) both vt-slide reverse;
+}
+
+::view-transition-new(.nav-back) {
+  --slide-offset: -48px;
+  animation:
+    var(--dur-base) var(--ease-out) var(--dur-fast) both vt-fade,
+    var(--dur-slow) var(--ease-out) both vt-slide;
+}
+
+::view-transition-old(.fade-out) {
+  animation: var(--dur-fast) var(--ease-in-out) both vt-fade reverse;
+}
+
+::view-transition-new(.fade-in) {
+  animation: var(--dur-base) var(--ease-out) var(--dur-fast) both vt-fade;
+}
+
+/* Card title -> page heading. Text is not scaled as a bitmap (that ghosts):
+   the old snapshot hides and the crisp new heading travels with the box. */
+::view-transition-old(.text-morph) {
+  display: none;
+}
+
+::view-transition-new(.text-morph) {
+  animation: none;
+  object-fit: none;
+  object-position: center top;
+}
+
+@keyframes vt-fade {
+  from {
+    opacity: 0;
+  }
+}
+
+@keyframes vt-slide {
+  from {
+    translate: var(--slide-offset);
+  }
+}
+
+/* Menus stay mounted so they can animate closed as well as open; visibility
+   (not just opacity) keeps a closed menu out of focus order and the a11y tree. */
+.menu-pop {
+  opacity: 0;
+  visibility: hidden;
+  transform: scale(0.96);
+  /* Hide only after the close animation has played. */
+  transition:
+    opacity var(--dur-base) var(--ease-out),
+    transform var(--dur-base) var(--ease-out),
+    visibility 0s linear var(--dur-base);
+}
+
+.menu-pop[data-open="true"] {
+  opacity: 1;
+  visibility: visible;
+  transform: none;
+  /* Visible immediately on open so focus can move into the menu this frame. */
+  transition-delay: 0s;
+}
+
+/* Something new appeared because of what the visitor did (form sent, error). */
+.enter-rise {
+  animation: enter-rise var(--dur-slow) var(--ease-out) both;
+}
+
+@keyframes enter-rise {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+}
+
+/* !important is required: the motion rules above (.menu-pop, .enter-rise, the
+   .nav-forward/.nav-back view-transition classes) and inline styles are all more
+   specific than `*` or `::view-transition-*(*)`, so without it they keep moving. */
+/* biome-ignore-start lint/complexity/noImportantStyles: reduced motion must beat every motion rule */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  ::before,
+  ::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+
+  ::view-transition-group(*),
+  ::view-transition-old(*),
+  ::view-transition-new(*) {
+    animation: none !important;
+  }
+}
+/* biome-ignore-end lint/complexity/noImportantStyles: reduced motion must beat every motion rule */

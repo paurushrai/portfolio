@@ -84,7 +84,6 @@ export function LanguageSwitcher() {
     <div ref={ref} className="relative">
       <button
         type="button"
-        id="language-switcher-btn"
         onClick={() => setOpen((o) => !o)}
         aria-label="Select language"
         aria-expanded={open}
@@ -102,41 +101,42 @@ export function LanguageSwitcher() {
         />
       </button>
 
-      {open && (
-        <div
-          role="menu"
-          aria-label="Language options"
-          className="absolute right-0 top-full mt-2 w-38 rounded-xl border border-zinc-800 bg-zinc-950 shadow-2xl shadow-black/60 overflow-hidden z-60"
-        >
-          {languages.map((lang, index) => (
-            <button
-              type="button"
-              key={lang.code}
-              ref={(el) => {
-                itemsRef.current[index] = el;
-              }}
-              role="menuitem"
-              tabIndex={-1}
-              aria-current={language === lang.code ? "true" : undefined}
-              onClick={() => {
-                setLanguage(lang.code);
-                setOpen(false);
-              }}
-              onKeyDown={(e) => handleMenuKeyDown(e, index)}
-              className={`w-full flex items-center gap-2.5 px-3.5 py-2 text-sm text-left transition-colors duration-150 ${
-                language === lang.code
-                  ? "text-zinc-100 bg-zinc-800"
-                  : "text-zinc-400 hover:text-zinc-100 hover:bg-zinc-800/50"
-              }`}
-            >
-              <span className="text-base leading-none font-flag">
-                {lang.flag}
-              </span>
-              <span>{lang.label}</span>
-            </button>
-          ))}
-        </div>
-      )}
+      {/* Always mounted so closing animates too; inert keeps it out of reach while closed. */}
+      <div
+        role="menu"
+        aria-label="Language options"
+        data-open={open}
+        inert={!open}
+        className="menu-pop origin-top-right absolute right-0 top-full mt-2 w-38 rounded-xl border border-zinc-800 bg-zinc-950 shadow-2xl shadow-black/60 overflow-hidden z-60"
+      >
+        {languages.map((lang, index) => (
+          <button
+            type="button"
+            key={lang.code}
+            ref={(el) => {
+              itemsRef.current[index] = el;
+            }}
+            role="menuitem"
+            tabIndex={-1}
+            aria-current={language === lang.code ? "true" : undefined}
+            onClick={() => {
+              setLanguage(lang.code);
+              setOpen(false);
+            }}
+            onKeyDown={(e) => handleMenuKeyDown(e, index)}
+            className={`w-full flex items-center gap-2.5 px-3.5 py-2 text-sm text-left transition-colors duration-150 ${
+              language === lang.code
+                ? "text-zinc-100 bg-zinc-800"
+                : "text-zinc-400 hover:text-zinc-100 hover:bg-zinc-800/50"
+            }`}
+          >
+            <span className="text-base leading-none font-flag">
+              {lang.flag}
+            </span>
+            <span>{lang.label}</span>
+          </button>
+        ))}
+      </div>
     </div>
   );
 }

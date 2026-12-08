@@ -47,6 +47,7 @@ export function RelatedProjects({ otherProjects }: { otherProjects: Project[] })
         </h2>
         <Link
           href={localePath("/projects")}
+          transitionTypes={["nav-back"]}
           className="text-sm text-zinc-400 duration-200 hover:text-zinc-100"
         >
           {t.projects.viewAll} <span aria-hidden="true">&rarr;</span>

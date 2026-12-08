@@ -1,4 +1,5 @@
 import type React from "react";
+import { MotionConfig, motion } from "framer-motion";
 import { useRef } from "react";
 
 /** Stable identifiers for the project filter tabs. */
@@ -31,6 +32,9 @@ type Props = {
   /** id of the panel these tabs control, for `aria-controls`. */
   panelId?: string;
 };
+
+// Matches --dur-base / --ease-out in global.css.
+const PILL_TRANSITION = { duration: 0.25, ease: [0.16, 1, 0.3, 1] } as const;
 
 /** Presentational, accessible tablist for filtering the project list. */
 export function ProjectTabs({
@@ -70,33 +74,49 @@ export function ProjectTabs({
   };
 
   return (
-    <div role="tablist" aria-label={label} className="flex flex-wrap gap-2">
-      {tabs.map((tab, index) => {
-        const selected = tab.id === active;
-        return (
-          <button
-            key={tab.id}
-            ref={(el) => {
-              buttonsRef.current[index] = el;
-            }}
-            type="button"
-            role="tab"
-            id={`project-tab-${tab.id}`}
-            aria-selected={selected}
-            aria-controls={panelId}
-            tabIndex={selected ? 0 : -1}
-            onClick={() => onChange(tab.id)}
-            onKeyDown={(e) => handleKeyDown(e, index)}
-            className={`rounded-full px-4 py-1.5 text-sm font-medium duration-150 ring-1 ring-inset focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-zinc-100 ${
-              selected
-                ? "bg-zinc-100 text-zinc-900 ring-zinc-100"
-                : "bg-transparent text-zinc-400 ring-zinc-800 hover:text-zinc-100 hover:ring-zinc-600"
-            }`}
-          >
-            {tab.label}
-          </button>
-        );
-      })}
-    </div>
+    <MotionConfig reducedMotion="user">
+      <div role="tablist" aria-label={label} className="flex flex-wrap gap-2">
+        {tabs.map((tab, index) => {
+          const selected = tab.id === active;
+          return (
+            <button
+              key={tab.id}
+              ref={(el) => {
+                buttonsRef.current[index] = el;
+              }}
+              type="button"
+              role="tab"
+              id={`project-tab-${tab.id}`}
+              aria-selected={selected}
+              aria-controls={panelId}
+              tabIndex={selected ? 0 : -1}
+              onClick={() => onChange(tab.id)}
+              onKeyDown={(e) => handleKeyDown(e, index)}
+              className={`relative rounded-full px-4 py-1.5 text-sm font-medium duration-150 ring-1 ring-inset focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-zinc-100 ${
+                selected
+                  ? "ring-zinc-100"
+                  : "bg-transparent text-zinc-400 ring-zinc-800 hover:text-zinc-100 hover:ring-zinc-600"
+              }`}
+            >
+              {selected ? (
+                // One pill slides from the old tab to the new one. Not a view transition:
+                // those paint above the live page and would cover the tab labels mid-slide.
+                <motion.span
+                  layoutId="project-tab-pill"
+                  transition={PILL_TRANSITION}
+                  aria-hidden="true"
+                  className="absolute inset-0 rounded-full bg-zinc-100"
+                />
+              ) : null}
+              {/* Difference blend: dark over the pill, light over the page, so the label
+                  stays readable while the pill is still sliding in under it. */}
+              <span className={`relative ${selected ? "text-white mix-blend-difference" : ""}`}>
+                {tab.label}
+              </span>
+            </button>
+          );
+        })}
+      </div>
+    </MotionConfig>
   );
 }

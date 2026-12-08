@@ -1,6 +1,7 @@
 "use client";
 
-import { useState } from "react";
+import { startTransition, useState, ViewTransition } from "react";
+import { toTransitionName } from "../../lib/transition-name";
 import { useLanguage } from "../../i18n/LanguageContext";
 import { Card } from "../../components/card";
 import Link from "next/link";
@@ -111,7 +112,10 @@ export function LocaleProjectFilter({ projects }: Props) {
             <div className="grid grid-cols-1 gap-8 mx-auto lg:grid-cols-2">
               {featured ? (
                 <Card>
-                  <Link href={localePath(`/projects/${featured.slug}`)}>
+                  <Link
+                    href={localePath(`/projects/${featured.slug}`)}
+                    transitionTypes={["nav-forward"]}
+                  >
                     <article className="relative w-full h-full p-4 md:p-8">
                       <div className="flex items-center justify-between gap-2">
                         <div className="flex items-center gap-1.5 text-xs text-zinc-400 font-medium tracking-wide uppercase group-hover:text-zinc-200 duration-150">
@@ -124,12 +128,14 @@ export function LocaleProjectFilter({ projects }: Props) {
                         </div>
                         {wipPill(featured.wip)}
                       </div>
-                      <h2
-                        id="featured-post"
-                        className="mt-4 text-3xl font-bold text-zinc-100 group-hover:text-white sm:text-5xl xl:text-6xl font-display"
-                      >
-                        {featured.title}
-                      </h2>
+                      <ViewTransition name={toTransitionName("project-title", featured.slug)} share="text-morph">
+                        <h2
+                          id="featured-post"
+                          className="mt-4 text-3xl font-bold text-zinc-100 group-hover:text-white sm:text-5xl xl:text-6xl font-display"
+                        >
+                          {featured.title}
+                        </h2>
+                      </ViewTransition>
                       <p className="mt-6 sm:mt-8 text-base sm:text-lg leading-8 duration-150 text-zinc-400 group-hover:text-zinc-300 pb-8 lg:pb-12">
                         {toTeaser(featured.description)}
                       </p>
@@ -163,7 +169,9 @@ export function LocaleProjectFilter({ projects }: Props) {
               <ProjectTabs
                 tabs={tabs}
                 active={activeTab}
-                onChange={setActiveTab}
+                // In a transition so React runs it as a view transition: the pill and
+                // the cards animate from their old positions to their new ones.
+                onChange={(id) => startTransition(() => setActiveTab(id))}
                 label={t.projects.title}
                 panelId={PROJECT_PANEL_ID}
               />
@@ -179,7 +187,12 @@ export function LocaleProjectFilter({ projects }: Props) {
                       {filteredSorted
                         .filter((_, i) => i % 3 === col)
                         .map((project) => (
-                          <ProjectCard key={project.slug} project={project} />
+                          <ViewTransition
+                            key={project.slug}
+                            name={toTransitionName("project-card", project.slug)}
+                          >
+                            <ProjectCard project={project} />
+                          </ViewTransition>
                         ))}
                     </div>
                   ))}

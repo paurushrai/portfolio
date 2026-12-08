@@ -54,12 +54,13 @@ export default function Home() {
             <li key={item.href}>
               <Link
                 href={localePath(item.href)}
+                transitionTypes={["nav-forward"]}
                 className="group relative text-sm text-zinc-500 duration-500 hover:text-zinc-300"
               >
                 {item.name}
                 <span
                   className="absolute inset-x-0 -bottom-1 h-px origin-center scale-x-0 bg-zinc-300 transition-transform duration-300 animate-nav-hint group-hover:scale-x-100 group-focus-visible:scale-x-100"
-                  style={{ animationDelay: `${2.6 + index * 0.15}s` }}
+                  style={{ animationDelay: `${0.8 + index * 0.04}s` }}
                 />
               </Link>
             </li>
@@ -87,7 +88,8 @@ export default function Home() {
           <div className="flex items-center gap-3 flex-wrap justify-center">
             <Link
               href={localePath("/contact")}
-              className="inline-flex items-center gap-[9px] rounded-full bg-zinc-100 px-4 py-[9px] text-[13.5px] font-semibold tracking-[0.2px] text-zinc-900 duration-200 hover:bg-white hover:scale-105 active:scale-95"
+              transitionTypes={["nav-forward"]}
+              className="inline-flex items-center gap-[9px] rounded-full bg-zinc-100 px-4 py-[9px] text-[13.5px] font-semibold tracking-[0.2px] text-zinc-900 transition-[background-color,transform] duration-200 hover:bg-white hover:-translate-y-px active:scale-[0.97]"
             >
               <Send className="w-3.5 h-3.5" />
               {t.nav.contact}
@@ -95,7 +97,7 @@ export default function Home() {
             <a
               href={RESUME_URL}
               download="Paurush_Rai_Resume.pdf"
-              className="inline-flex items-center gap-[9px] rounded-full border border-zinc-700 bg-zinc-800/50 px-4 py-[9px] text-[13.5px] font-semibold tracking-[0.2px] text-zinc-300 duration-200 hover:border-zinc-500 hover:bg-zinc-800 hover:text-zinc-100"
+              className="inline-flex items-center gap-[9px] rounded-full border border-zinc-700 bg-zinc-800/50 px-4 py-[9px] text-[13.5px] font-semibold tracking-[0.2px] text-zinc-300 transition-[border-color,background-color,color,transform] duration-200 hover:border-zinc-500 hover:bg-zinc-800 hover:text-zinc-100 hover:-translate-y-px active:scale-[0.97]"
             >
               <Download className="w-3.5 h-3.5" />
               {t.home.resume}

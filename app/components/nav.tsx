@@ -8,11 +8,18 @@ import { stripLocale } from "../i18n/config";
 import { useLanguage } from "../i18n/LanguageContext";
 import { LanguageSwitcher } from "./LanguageSwitcher";
 
+// Section index pages share this bar; home and detail pages render their own header.
+const PAGES_WITH_NAV = new Set(["/about", "/blogs", "/contact", "/privacy", "/projects", "/services"]);
+
 export const Navigation: React.FC = () => {
   const { t, localePath } = useLanguage();
   const [isIntersecting, setIsIntersecting] = useState(true);
-  const [menuOpen, setMenuOpen] = useState(false);
   const currentPath = stripLocale(usePathname() ?? "/");
+  // The bar lives in the layout and survives navigation, so the menu is open only on
+  // the page it was opened on: any route change (home arrow, back gesture) closes it.
+  const [menuOpenOnPath, setMenuOpenOnPath] = useState<string | null>(null);
+  const menuOpen = menuOpenOnPath === currentPath;
+  const setMenuOpen = (open: boolean): void => setMenuOpenOnPath(open ? currentPath : null);
 
   useEffect(() => {
     const handleScroll = () => {
@@ -36,16 +43,19 @@ export const Navigation: React.FC = () => {
   const isActive = (href: string) =>
     currentPath === href || currentPath.startsWith(`${href}/`);
 
+  if (!PAGES_WITH_NAV.has(currentPath)) return null;
+
   return (
     <header>
-      {menuOpen && (
-        <button
-          type="button"
-          aria-label="Close menu"
-          onClick={() => setMenuOpen(false)}
-          className="fixed inset-0 z-40 md:hidden bg-black/50 backdrop-blur-xs"
-        />
-      )}
+      <button
+        type="button"
+        aria-label="Close menu"
+        onClick={() => setMenuOpen(false)}
+        inert={!menuOpen}
+        className={`fixed inset-0 z-40 md:hidden bg-black/50 backdrop-blur-xs transition-[opacity,visibility] duration-250 ${
+          menuOpen ? "opacity-100 visible" : "opacity-0 invisible"
+        }`}
+      />
       <div
         className={`fixed inset-x-0 top-0 z-50 backdrop-blur-sm transition-colors duration-200 border-b ${
           isIntersecting && !menuOpen
@@ -85,7 +95,7 @@ export const Navigation: React.FC = () => {
 
             <button
               type="button"
-              onClick={() => setMenuOpen((open) => !open)}
+              onClick={() => setMenuOpen(!menuOpen)}
               aria-label={menuOpen ? "Close menu" : "Open menu"}
               aria-expanded={menuOpen}
               className="duration-200 rounded-sm md:hidden text-zinc-300 hover:text-zinc-100"
@@ -100,6 +110,7 @@ export const Navigation: React.FC = () => {
 
           <Link
             href={localePath("/")}
+            transitionTypes={["nav-back"]}
             aria-label="Back to home"
             className="duration-200 rounded-sm text-zinc-300 hover:text-zinc-100"
           >
@@ -107,31 +118,35 @@ export const Navigation: React.FC = () => {
           </Link>
         </div>
 
-        {menuOpen && (
-          <nav className="flex flex-col px-6 pb-4 md:hidden">
-            {links.map((link) => {
-              const active = isActive(link.href);
-              return (
-                <Link
-                  key={link.href}
-                  href={localePath(link.href)}
-                  onClick={() => setMenuOpen(false)}
-                  aria-current={active ? "page" : undefined}
-                  className={`px-2 py-3 text-base duration-200 border-b border-zinc-800/60 ${
-                    active
-                      ? "text-zinc-100 font-medium"
-                      : "text-zinc-300 hover:text-zinc-100"
-                  }`}
-                >
-                  {link.label}
-                </Link>
-              );
-            })}
-            <div className="px-2 pt-4">
-              <LanguageSwitcher />
-            </div>
-          </nav>
-        )}
+        {/* Always mounted and absolutely placed under the bar so it can animate
+            closed without reserving space; inert while closed. */}
+        <nav
+          data-open={menuOpen}
+          inert={!menuOpen}
+          className="menu-pop origin-top absolute inset-x-0 top-full flex flex-col px-6 pb-4 md:hidden bg-zinc-900/95 border-b border-zinc-800"
+        >
+          {links.map((link) => {
+            const active = isActive(link.href);
+            return (
+              <Link
+                key={link.href}
+                href={localePath(link.href)}
+                onClick={() => setMenuOpen(false)}
+                aria-current={active ? "page" : undefined}
+                className={`px-2 py-3 text-base duration-200 border-b border-zinc-800/60 ${
+                  active
+                    ? "text-zinc-100 font-medium"
+                    : "text-zinc-300 hover:text-zinc-100"
+                }`}
+              >
+                {link.label}
+              </Link>
+            );
+          })}
+          <div className="px-2 pt-4">
+            <LanguageSwitcher />
+          </div>
+        </nav>
       </div>
     </header>
   );
