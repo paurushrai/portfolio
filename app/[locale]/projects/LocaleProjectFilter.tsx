@@ -4,6 +4,7 @@ import { startTransition, useState, ViewTransition } from "react";
 import { toTransitionName } from "../../lib/transition-name";
 import { useLanguage } from "../../i18n/LanguageContext";
 import { Card } from "../../components/card";
+import { MorphTitle } from "../../components/morph-title";
 import Link from "next/link";
 import { Briefcase } from "lucide-react";
 import type { ProjectMeta } from "./page";
@@ -128,14 +129,14 @@ export function LocaleProjectFilter({ projects }: Props) {
                         </div>
                         {wipPill(featured.wip)}
                       </div>
-                      <ViewTransition name={toTransitionName("project-title", featured.slug)} share="text-morph">
-                        <h2
-                          id="featured-post"
-                          className="mt-4 text-3xl font-bold text-zinc-100 group-hover:text-white sm:text-5xl xl:text-6xl font-display"
-                        >
-                          {featured.title}
-                        </h2>
-                      </ViewTransition>
+                      <MorphTitle
+                        as="h2"
+                        id="featured-post"
+                        kind="project"
+                        slug={featured.slug}
+                        text={featured.title}
+                        className="mt-4 text-3xl font-bold text-zinc-100 group-hover:text-white sm:text-5xl xl:text-6xl font-display"
+                      />
                       <p className="mt-6 sm:mt-8 text-base sm:text-lg leading-8 duration-150 text-zinc-400 group-hover:text-zinc-300 pb-8 lg:pb-12">
                         {toTeaser(featured.description)}
                       </p>

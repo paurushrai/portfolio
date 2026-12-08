@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import Link from "next/link";
+import { Link } from "next-transition-router";
 import { Footer } from "../../components/footer";
 import {
   type AppLocale,

@@ -117,63 +117,84 @@
     --dur-fast: 150ms;
     --dur-base: 250ms;
     --dur-slow: 450ms;
+    --vt-overlap: 60ms;
   }
 }
 
-/* Page transitions (classes applied by PageTransition via React <ViewTransition>).
-   Going deeper slides left-to-right in, going back slides the other way, lateral
-   section changes only crossfade. Exit is quick, enter lands on the GSAP-like curve. */
+/* Card and detail transitions (classes applied by PageTransition via React
+   <ViewTransition>). Going deeper slides left-to-right in, going back slides the other
+   way, anything else crossfades. Exit is quick, enter lands on the GSAP-like curve.
+   Main pages use MainPageTransition instead. */
 ::view-transition-group(*) {
   animation-duration: var(--dur-slow);
   animation-timing-function: var(--ease-out);
 }
 
-::view-transition-old(.nav-forward) {
-  --slide-offset: -48px;
+/* Old and new pages overlap (the new one starts fading in 60ms after the old one
+   starts leaving) so there is never a dip to black between them. */
+::view-transition-old(.nav-forward),
+::view-transition-old(.nav-back) {
   animation:
-    var(--dur-fast) var(--ease-in-out) both vt-fade reverse,
+    var(--dur-base) var(--ease-in-out) both vt-fade reverse,
     var(--dur-slow) var(--ease-out) both vt-slide reverse;
 }
 
-::view-transition-new(.nav-forward) {
-  --slide-offset: 48px;
+::view-transition-new(.nav-forward),
+::view-transition-new(.nav-back) {
   animation:
-    var(--dur-base) var(--ease-out) var(--dur-fast) both vt-fade,
+    var(--dur-slow) var(--ease-out) var(--vt-overlap) both vt-fade,
     var(--dur-slow) var(--ease-out) both vt-slide;
 }
 
-::view-transition-old(.nav-back) {
-  --slide-offset: 48px;
-  animation:
-    var(--dur-fast) var(--ease-in-out) both vt-fade reverse,
-    var(--dur-slow) var(--ease-out) both vt-slide reverse;
-}
-
+::view-transition-old(.nav-forward),
 ::view-transition-new(.nav-back) {
   --slide-offset: -48px;
-  animation:
-    var(--dur-base) var(--ease-out) var(--dur-fast) both vt-fade,
-    var(--dur-slow) var(--ease-out) both vt-slide;
+}
+
+::view-transition-new(.nav-forward),
+::view-transition-old(.nav-back) {
+  --slide-offset: 48px;
 }
 
 ::view-transition-old(.fade-out) {
-  animation: var(--dur-fast) var(--ease-in-out) both vt-fade reverse;
+  animation: var(--dur-base) var(--ease-in-out) both vt-fade reverse;
 }
 
 ::view-transition-new(.fade-in) {
-  animation: var(--dur-base) var(--ease-out) var(--dur-fast) both vt-fade;
+  animation: var(--dur-slow) var(--ease-out) var(--vt-overlap) both vt-fade;
 }
 
-/* Card title -> page heading. Text is not scaled as a bitmap (that ghosts):
-   the old snapshot hides and the crisp new heading travels with the box. */
-::view-transition-old(.text-morph) {
-  display: none;
+/* Card title <-> page heading, word by word (MorphTitle names each word). Every word flies
+   from its card position to its heading position, so a title that wraps in 1.5 lines on
+   the card re-wraps into 2.5 lines in motion, like a GSAP Flip. Each word's old and new
+   snapshots are the same word, so their crossfade is invisible. No stagger: words at
+   different progress points collide where their paths cross. */
+:root {
+  --word-morph-dur: 600ms;
+  /* GSAP power3.inOut: eases out of the card and settles softly into the heading. */
+  --word-morph-ease: cubic-bezier(0.65, 0, 0.35, 1);
 }
 
-::view-transition-new(.text-morph) {
-  animation: none;
-  object-fit: none;
-  object-position: center top;
+/* Above the page snapshots: the detail page's opaque hero would otherwise cover them. */
+::view-transition-group(.title-word) {
+  z-index: 1;
+  animation-duration: var(--word-morph-dur);
+  animation-timing-function: var(--word-morph-ease);
+}
+
+::view-transition-old(.title-word),
+::view-transition-new(.title-word) {
+  animation-duration: var(--word-morph-dur);
+  animation-timing-function: var(--word-morph-ease);
+}
+
+/* Words with no partner (a related-project hop) leave and arrive with the page. */
+::view-transition-old(.title-word):only-child {
+  animation: var(--dur-base) var(--ease-in-out) both vt-fade reverse;
+}
+
+::view-transition-new(.title-word):only-child {
+  animation: var(--dur-slow) var(--ease-out) var(--vt-overlap) both vt-fade;
 }
 
 @keyframes vt-fade {
@@ -186,6 +207,14 @@
   from {
     translate: var(--slide-offset);
   }
+}
+
+/* MainPageTransition slides the page itself; while it runs, the route swap underneath
+   must not also play a view transition. */
+:root[data-page-transition]::view-transition-group(*),
+:root[data-page-transition]::view-transition-old(*),
+:root[data-page-transition]::view-transition-new(*) {
+  animation: none;
 }
 
 /* Menus stay mounted so they can animate closed as well as open; visibility

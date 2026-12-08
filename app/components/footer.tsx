@@ -1,7 +1,7 @@
 "use client";
 
 import { Send } from "lucide-react";
-import Link from "next/link";
+import { Link } from "next-transition-router";
 import { usePathname } from "next/navigation";
 import { stripLocale } from "../i18n/config";
 import { useLanguage } from "../i18n/LanguageContext";

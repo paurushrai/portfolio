@@ -1,11 +1,12 @@
 "use client";
 import { ArrowLeft, Menu, X } from "lucide-react";
-import Link from "next/link";
+import { Link } from "next-transition-router";
 import { usePathname } from "next/navigation";
 import type React from "react";
 import { useEffect, useState } from "react";
 import { stripLocale } from "../i18n/config";
 import { useLanguage } from "../i18n/LanguageContext";
+import { NAV_SECTIONS } from "../lib/nav-direction";
 import { LanguageSwitcher } from "./LanguageSwitcher";
 
 // Section index pages share this bar; home and detail pages render their own header.
@@ -31,14 +32,7 @@ export const Navigation: React.FC = () => {
     return () => window.removeEventListener("scroll", handleScroll);
   }, []);
 
-  const links = [
-    { href: "/about", label: t.nav.about },
-    { href: "/projects", label: t.nav.projects },
-    { href: "/blogs", label: t.nav.blogs },
-    // Hidden from primary nav - shared directly with freelance clients, kept in sitemap.ts.
-    // { href: "/services", label: t.nav.services },
-    { href: "/contact", label: t.nav.contact },
-  ];
+  const links = NAV_SECTIONS.map((section) => ({ href: `/${section}`, label: t.nav[section] }));
 
   const isActive = (href: string) =>
     currentPath === href || currentPath.startsWith(`${href}/`);
@@ -110,7 +104,6 @@ export const Navigation: React.FC = () => {
 
           <Link
             href={localePath("/")}
-            transitionTypes={["nav-back"]}
             aria-label="Back to home"
             className="duration-200 rounded-sm text-zinc-300 hover:text-zinc-100"
           >

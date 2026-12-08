@@ -3,10 +3,9 @@
 import { BookOpen } from "lucide-react";
 import Image from "next/image";
 import Link from "next/link";
-import { ViewTransition } from "react";
 import { Card } from "../../components/card";
+import { MorphTitle } from "../../components/morph-title";
 import { useLanguage } from "../../i18n/LanguageContext";
-import { toTransitionName } from "../../lib/transition-name";
 import type { BlogMeta } from "./page";
 
 function formatDate(iso: string, locale: string): string {
@@ -72,11 +71,13 @@ export function BlogCard({ blog }: { blog: BlogMeta }) {
                 {formatDate(blog.date, language)}
               </time>
             </div>
-            <ViewTransition name={toTransitionName("blog-title", blog.slug)} share="text-morph">
-              <h2 className="z-20 mt-4 text-xl font-medium duration-1000 lg:text-2xl text-zinc-200 group-hover:text-white font-display line-clamp-2">
-                {blog.title}
-              </h2>
-            </ViewTransition>
+            <MorphTitle
+              as="h2"
+              kind="blog"
+              slug={blog.slug}
+              text={blog.title}
+              className="z-20 mt-4 text-xl font-medium duration-1000 lg:text-2xl text-zinc-200 group-hover:text-white font-display line-clamp-2"
+            />
             <p className="z-20 mt-4 text-sm duration-1000 text-zinc-400 group-hover:text-zinc-200 line-clamp-5">
               {blog.description}
             </p>
