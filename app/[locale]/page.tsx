@@ -60,7 +60,7 @@ export default function Home() {
                 {item.name}
                 <span
                   className="absolute inset-x-0 -bottom-1 h-px origin-center scale-x-0 bg-zinc-300 transition-transform duration-300 animate-nav-hint group-hover:scale-x-100 group-focus-visible:scale-x-100"
-                  style={{ animationDelay: `${0.8 + index * 0.04}s` }}
+                  style={{ animationDelay: `${2.6 + index * 0.15}s` }}
                 />
               </Link>
             </li>
