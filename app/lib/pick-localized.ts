@@ -1,3 +1,5 @@
+import { type AppLocale, DEFAULT_LOCALE, LOCALES } from "../i18n/config";
+
 type Localizable = {
   slug: string;
   locale: string;
@@ -22,4 +24,24 @@ export function pickLocalized<T extends Localizable>(items: T[], language: strin
     if (pick?.published) result.push(pick);
   });
   return result;
+}
+
+/** One item's translation for `language`, falling back to English. */
+export function findLocalized<T extends Localizable>(
+  items: T[],
+  slug: string,
+  language: string,
+): T | undefined {
+  const translations = items.filter((item) => item.slug === slug);
+  return (
+    translations.find((item) => item.locale === language) ??
+    translations.find((item) => item.locale === DEFAULT_LOCALE)
+  );
+}
+
+/** Locales a slug is really translated into, as opposed to served as an English fallback. */
+export function publishedLocales(items: Localizable[], slug: string): AppLocale[] {
+  return LOCALES.filter((locale) =>
+    items.some((item) => item.slug === slug && item.locale === locale && item.published),
+  );
 }

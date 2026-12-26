@@ -40,15 +40,24 @@ export function localizedPath(path: string, locale: AppLocale): string {
 /**
  * Metadata `alternates` for a path: locale-aware canonical + hreflang languages
  * (including `x-default`). Use in each route's generateMetadata.
+ *
+ * Pass `available` when a route is not translated into every locale. A locale
+ * outside it serves the English fallback, so its canonical is the English URL;
+ * otherwise search engines see the same English page under many URLs.
  */
-export function alternatesFor(path: string, locale: AppLocale) {
+export function alternatesFor(
+	path: string,
+	locale: AppLocale,
+	available: readonly AppLocale[] = LOCALES,
+) {
 	const languages: Record<string, string> = {
 		"x-default": `${SITE_URL}${localizedPath(path, DEFAULT_LOCALE)}`,
 	};
-	for (const l of LOCALES) {
+	for (const l of available) {
 		languages[l] = `${SITE_URL}${localizedPath(path, l)}`;
 	}
-	return { canonical: `${SITE_URL}${localizedPath(path, locale)}`, languages };
+	const canonicalLocale = available.includes(locale) ? locale : DEFAULT_LOCALE;
+	return { canonical: `${SITE_URL}${localizedPath(path, canonicalLocale)}`, languages };
 }
 
 /**

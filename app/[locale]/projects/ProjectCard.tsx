@@ -5,7 +5,7 @@ import Link from "next/link";
 import { Card } from "../../components/card";
 import { MorphTitle } from "../../components/morph-title";
 import { useLanguage } from "../../i18n/LanguageContext";
-import type { ProjectMeta } from "./page";
+import type { ProjectMeta } from "../../lib/content-meta";
 
 const CARD_TEASER_MAX_CHARS = 90;
 

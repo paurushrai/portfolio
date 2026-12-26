@@ -6,12 +6,14 @@ import {
   type AppLocale,
   DEFAULT_LOCALE,
   SITE_URL,
+  alternatesFor,
   isLocale,
-  LOCALES,
   localizedPath,
 } from "../../../i18n/config";
+import { Mdx } from "../../../components/mdx";
 import { AUTHOR_NAME, breadcrumbJsonLd, personRef } from "../../../lib/schema";
-import { LocaleBlogClient } from "./LocaleBlogClient";
+import { findLocalized, publishedLocales } from "../../../lib/pick-localized";
+import { Header } from "./header";
 import { RelatedBlogs } from "./RelatedBlogs";
 
 const BASE_URL = SITE_URL;
@@ -31,19 +33,11 @@ export function generateStaticParams() {
 export async function generateMetadata(props: Props): Promise<Metadata> {
   const params = await props.params;
   const locale: AppLocale = isLocale(params.locale) ? params.locale : DEFAULT_LOCALE;
-  const blog =
-    allBlogs.find((b) => b.slug === params.slug && b.locale === locale) ??
-    allBlogs.find((b) => b.slug === params.slug && b.locale === DEFAULT_LOCALE);
+  const blog = findLocalized(allBlogs, params.slug, locale);
   if (!blog) return {};
 
   const path = `/blogs/${params.slug}`;
-  const canonical = `${BASE_URL}${localizedPath(path, locale)}`;
-  const languages: Record<string, string> = {
-    "x-default": `${BASE_URL}${localizedPath(path, DEFAULT_LOCALE)}`,
-  };
-  for (const l of LOCALES) {
-    languages[l] = `${BASE_URL}${localizedPath(path, l)}`;
-  }
+  const alternates = alternatesFor(path, locale, publishedLocales(allBlogs, params.slug));
   const imageUrl = blog.coverImage ? `${BASE_URL}${blog.coverImage}` : undefined;
 
   return {
@@ -51,11 +45,11 @@ export async function generateMetadata(props: Props): Promise<Metadata> {
     description: blog.description,
     keywords: blog.tags,
     authors: [{ name: AUTHOR_NAME, url: BASE_URL }],
-    alternates: { canonical, languages },
+    alternates,
     openGraph: {
       title: blog.title,
       description: blog.description,
-      url: canonical,
+      url: alternates.canonical,
       type: "article",
       publishedTime: String(blog.date),
       authors: [AUTHOR_NAME],
@@ -73,14 +67,15 @@ export async function generateMetadata(props: Props): Promise<Metadata> {
 
 export default async function BlogPostPage(props: Props) {
   const params = await props.params;
-  const slug = params?.slug;
-  const blogLocales = allBlogs.filter((blog) => blog.slug === slug);
+  const { slug } = params;
+  const locale: AppLocale = isLocale(params.locale) ? params.locale : DEFAULT_LOCALE;
+  const blog = findLocalized(allBlogs, slug, locale);
 
-  if (blogLocales.length === 0) {
+  if (!blog) {
     notFound();
   }
 
-  const enBlog = blogLocales.find((b) => b.locale === "en") ?? blogLocales[0];
+  const enBlog = findLocalized(allBlogs, slug, DEFAULT_LOCALE) ?? blog;
   const canonical = `${BASE_URL}${localizedPath(`/blogs/${slug}`, DEFAULT_LOCALE)}`;
   const imageUrl = enBlog.coverImage ? `${BASE_URL}${enBlog.coverImage}` : undefined;
   const jsonLd = {
@@ -116,9 +111,23 @@ export default async function BlogPostPage(props: Props) {
           // biome-ignore lint/security/noDangerouslySetInnerHtml: JSON-LD from trusted app constants, no user input
           dangerouslySetInnerHTML={{ __html: JSON.stringify(breadcrumb) }}
         />
-        <LocaleBlogClient blogLocales={blogLocales} />
+        <Header
+          blog={{
+            slug: blog.slug,
+            title: blog.title,
+            description: blog.description,
+            date: String(blog.date),
+            readingTime: blog.readingTime,
+            tags: blog.tags ?? [],
+          }}
+        />
+        <div className="px-6 py-12 mx-auto max-w-3xl lg:px-8">
+          <article className="prose prose-zinc prose-quoteless max-w-none">
+            <Mdx code={blog.body.code} />
+          </article>
+        </div>
       </div>
-      <RelatedBlogs otherBlogs={allBlogs.filter((blog) => blog.slug !== slug)} />
+      <RelatedBlogs slug={slug} locale={locale} />
     </>
   );
 }

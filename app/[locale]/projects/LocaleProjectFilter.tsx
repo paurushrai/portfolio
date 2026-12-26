@@ -7,7 +7,7 @@ import { Card } from "../../components/card";
 import { MorphTitle } from "../../components/morph-title";
 import Link from "next/link";
 import { Briefcase } from "lucide-react";
-import type { ProjectMeta } from "./page";
+import type { ProjectMeta } from "../../lib/content-meta";
 import { ProjectCard, toTeaser } from "./ProjectCard";
 import {
   type CompanyTabId,
@@ -25,31 +25,12 @@ type Props = {
 const FEATURED_PROJECTS = ["metanotes", "timesheets-appforest", "monostart-chrome-extension"];
 
 export function LocaleProjectFilter({ projects }: Props) {
-  const { language, t, localePath } = useLanguage();
+  const { t, localePath } = useLanguage();
 
-  // Group by slug → { locale → project }
-  const bySlug = new Map<string, Record<string, ProjectMeta>>();
-  for (const p of projects) {
-    let group = bySlug.get(p.slug);
-    if (!group) {
-      group = {};
-      bySlug.set(p.slug, group);
-    }
-    group[p.locale] = p;
-  }
-
-  // Pick current locale, fall back to "en"
-  const localed: ProjectMeta[] = [];
-  bySlug.forEach((localeMap) => {
-    const pick = localeMap[language] ?? localeMap.en;
-    if (pick) localed.push(pick);
-  });
-
-  const published = localed.filter((p) => p.published);
-  const featured = published.find((p) => p.slug === FEATURED_PROJECTS[0]);
-  const top2 = published.find((p) => p.slug === FEATURED_PROJECTS[1]);
-  const top3 = published.find((p) => p.slug === FEATURED_PROJECTS[2]);
-  const sorted = published
+  const featured = projects.find((p) => p.slug === FEATURED_PROJECTS[0]);
+  const top2 = projects.find((p) => p.slug === FEATURED_PROJECTS[1]);
+  const top3 = projects.find((p) => p.slug === FEATURED_PROJECTS[2]);
+  const sorted = projects
     .filter((p) => !FEATURED_PROJECTS.includes(p.slug))
     .sort(
       (a, b) =>
@@ -58,14 +39,6 @@ export function LocaleProjectFilter({ projects }: Props) {
     );
 
   const hasFeaturedSection = featured || top2 || top3;
-
-  // Map each slug to a stable filter tab id, keyed on the English company so
-  // filtering is consistent regardless of the active locale.
-  const tabBySlug = new Map<string, CompanyTabId | null>();
-  bySlug.forEach((localeMap, slug) => {
-    const englishCompany = (localeMap.en ?? Object.values(localeMap)[0])?.company;
-    tabBySlug.set(slug, companyToTabId(englishCompany));
-  });
 
   const [activeTab, setActiveTab] = useState<CompanyTabId>("all");
 
@@ -80,7 +53,7 @@ export function LocaleProjectFilter({ projects }: Props) {
   const filteredSorted =
     activeTab === "all"
       ? sorted
-      : sorted.filter((p) => tabBySlug.get(p.slug) === activeTab);
+      : sorted.filter((p) => companyToTabId(p.englishCompany) === activeTab);
 
   const wipPill = (show?: boolean) =>
     show ? (

@@ -6,7 +6,7 @@ import Link from "next/link";
 import { Card } from "../../components/card";
 import { MorphTitle } from "../../components/morph-title";
 import { useLanguage } from "../../i18n/LanguageContext";
-import type { BlogMeta } from "./page";
+import type { BlogMeta } from "../../lib/content-meta";
 
 function formatDate(iso: string, locale: string): string {
   return new Date(iso).toLocaleDateString(locale, {

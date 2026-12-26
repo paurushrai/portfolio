@@ -3,6 +3,7 @@ import { allProjects } from "contentlayer/generated";
 import { LocaleProjectFilter } from "./LocaleProjectFilter";
 import type { Metadata } from "next";
 import { type AppLocale, DEFAULT_LOCALE, SITE_URL, alternatesFor, isLocale, localizedPath } from "../../i18n/config";
+import { toProjectMeta } from "../../lib/content-meta";
 import { pickLocalized } from "../../lib/pick-localized";
 
 export async function generateMetadata(
@@ -47,38 +48,10 @@ export async function generateMetadata(
 }
 
 
-export type ProjectMeta = {
-  _id: string;
-  slug: string;
-  locale: string;
-  title: string;
-  description: string;
-  date?: string;
-  url?: string;
-  repository?: string;
-  company?: string;
-  published?: boolean;
-  wip?: boolean;
-  path: string;
-};
-
 export default async function ProjectsPage(props: { params: Promise<{ locale: string }> }) {
   const params = await props.params;
   const locale: AppLocale = isLocale(params.locale) ? params.locale : DEFAULT_LOCALE;
-  const projectsMeta: ProjectMeta[] = allProjects.map((p) => ({
-    _id: p._id,
-    slug: p.slug,
-    locale: p.locale ?? "en",
-    title: p.title,
-    description: p.description,
-    date: p.date ? String(p.date) : undefined,
-    url: p.url,
-    repository: p.repository,
-    company: p.company,
-    published: p.published,
-    wip: p.wip,
-    path: p.path,
-  }));
+  const projects = pickLocalized(allProjects, locale);
 
   const itemListJsonLd = {
     "@context": "https://schema.org",
@@ -87,7 +60,7 @@ export default async function ProjectsPage(props: { params: Promise<{ locale: st
     url: alternatesFor("/projects", locale).canonical,
     mainEntity: {
       "@type": "ItemList",
-      itemListElement: pickLocalized(allProjects, locale).map((p, index) => ({
+      itemListElement: projects.map((p, index) => ({
         "@type": "ListItem",
         position: index + 1,
         name: p.title,
@@ -104,7 +77,7 @@ export default async function ProjectsPage(props: { params: Promise<{ locale: st
         // biome-ignore lint/security/noDangerouslySetInnerHtml: JSON-LD from trusted app constants, no user input
         dangerouslySetInnerHTML={{ __html: JSON.stringify(itemListJsonLd) }}
       />
-      <LocaleProjectFilter projects={projectsMeta} />
+      <LocaleProjectFilter projects={projects.map((p) => toProjectMeta(p, allProjects))} />
     </div>
   );
 }
