@@ -1,37 +1,26 @@
-"use client";
-
+import { allBlogs } from "contentlayer/generated";
 import Link from "next/link";
-import { useLanguage } from "../../../i18n/LanguageContext";
+import { type AppLocale, localizedPath } from "../../../i18n/config";
+import { translations } from "../../../i18n/translations";
+import { toBlogMeta } from "../../../lib/content-meta";
 import { pickLocalized } from "../../../lib/pick-localized";
 import { BlogCard } from "../BlogCard";
-import type { BlogMeta } from "../page";
-import type { Blog } from "@/.contentlayer/generated";
 
 const RELATED_COUNT = 3;
 
-function toBlogMeta(b: Blog): BlogMeta {
-  return {
-    _id: b._id,
-    slug: b.slug,
-    locale: b.locale,
-    title: b.title,
-    description: b.description,
-    date: String(b.date),
-    published: b.published,
-    coverImage: b.coverImage,
-    tags: b.tags ?? [],
-    readingTime: b.readingTime,
-    path: b.path,
-  };
-}
+type Props = {
+  slug: string;
+  locale: AppLocale;
+};
 
-export function RelatedBlogs({ otherBlogs }: { otherBlogs: Blog[] }) {
-  const { t, language, localePath } = useLanguage();
+/** Server component on purpose: only the picked cards reach the client, not every blog. */
+export function RelatedBlogs({ slug, locale }: Props) {
+  const t = translations[locale];
 
-  const related = pickLocalized(otherBlogs, language)
+  const related = pickLocalized(allBlogs, locale)
+    .filter((b) => b.slug !== slug)
     .sort((a, b) => new Date(String(b.date)).getTime() - new Date(String(a.date)).getTime())
-    .slice(0, RELATED_COUNT)
-    .map(toBlogMeta);
+    .slice(0, RELATED_COUNT);
 
   if (related.length === 0) return null;
 
@@ -42,7 +31,7 @@ export function RelatedBlogs({ otherBlogs }: { otherBlogs: Blog[] }) {
           {t.blogs.moreTitle}
         </h2>
         <Link
-          href={localePath("/blogs")}
+          href={localizedPath("/blogs", locale)}
           transitionTypes={["nav-back"]}
           className="text-sm text-zinc-400 duration-200 hover:text-zinc-100"
         >
@@ -51,7 +40,7 @@ export function RelatedBlogs({ otherBlogs }: { otherBlogs: Blog[] }) {
       </div>
       <div className="grid grid-cols-1 gap-6 md:grid-cols-3">
         {related.map((b) => (
-          <BlogCard key={b.slug} blog={b} />
+          <BlogCard key={b.slug} blog={toBlogMeta(b)} />
         ))}
       </div>
     </div>

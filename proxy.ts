@@ -3,21 +3,22 @@ import { DEFAULT_LOCALE, LOCALES, isLocale } from "./app/i18n/config";
 
 const NON_DEFAULT_LOCALES = LOCALES.filter((locale) => locale !== DEFAULT_LOCALE);
 
-// Project slugs renamed after their URLs were already live. Old URLs need a
-// permanent redirect to the new slug rather than a 404. Checked here, not in
+// Unprefixed paths that moved after their URLs were already live. Old URLs need a
+// permanent redirect to the new path rather than a 404. Checked here, not in
 // next.config's redirects(), because this proxy's rewrite of unprefixed paths
 // to /en/... runs first in Next's routing pipeline and would otherwise shadow
 // a next.config redirect for the same path (verified: both `next dev` and the
 // Netlify deploy 404 on the old slug instead of redirecting when the rule
 // lives in next.config alone).
-const RENAMED_PROJECT_SLUGS: Record<string, string> = {
-	"fuelbuddy-customer-app": "fuelbuddy-india-customer-app",
-	"fuelbuddy-franchise": "fuelbuddy-india-franchise",
-	"fuelbuddy-driver-app": "fuelbuddy-india-driver-app",
-	"fuelbuddy-web": "fuelbuddy-dubai-web",
-	"fuelbuddy-wheels": "fuelbuddy-dubai-wheels",
-	"fuelbuddy-admin-panel": "fuelbuddy-dubai-admin-panel",
-};
+const MOVED_PATHS = new Map([
+	["/articles", "/blogs"],
+	["/projects/fuelbuddy-customer-app", "/projects/fuelbuddy-india-customer-app"],
+	["/projects/fuelbuddy-franchise", "/projects/fuelbuddy-india-franchise"],
+	["/projects/fuelbuddy-driver-app", "/projects/fuelbuddy-india-driver-app"],
+	["/projects/fuelbuddy-web", "/projects/fuelbuddy-dubai-web"],
+	["/projects/fuelbuddy-wheels", "/projects/fuelbuddy-dubai-wheels"],
+	["/projects/fuelbuddy-admin-panel", "/projects/fuelbuddy-dubai-admin-panel"],
+]);
 
 function localePrefixOf(pathname: string): string {
 	const firstSegment = pathname.split("/")[1];
@@ -35,17 +36,14 @@ function localePrefixOf(pathname: string): string {
 export function proxy(req: NextRequest): NextResponse {
 	const { pathname } = req.nextUrl;
 
-	// Redirect renamed project slugs before anything else runs, preserving
+	// Redirect moved URLs before anything else runs, preserving
 	// whatever locale prefix (if any) the request came in with.
 	const prefix = localePrefixOf(pathname);
 	const rest = prefix ? pathname.slice(prefix.length) : pathname;
-	const renamedMatch = Object.entries(RENAMED_PROJECT_SLUGS).find(
-		([oldSlug]) => rest === `/projects/${oldSlug}`,
-	);
-	if (renamedMatch) {
-		const [, newSlug] = renamedMatch;
+	const newPath = MOVED_PATHS.get(rest);
+	if (newPath) {
 		const url = req.nextUrl.clone();
-		url.pathname = `${prefix}/projects/${newSlug}`;
+		url.pathname = `${prefix}${newPath}`;
 		return NextResponse.redirect(url, 308);
 	}
 
@@ -53,7 +51,7 @@ export function proxy(req: NextRequest): NextResponse {
 	if (pathname === `/${DEFAULT_LOCALE}` || pathname.startsWith(`/${DEFAULT_LOCALE}/`)) {
 		const url = req.nextUrl.clone();
 		url.pathname = pathname.slice(`/${DEFAULT_LOCALE}`.length) || "/";
-		return NextResponse.redirect(url);
+		return NextResponse.redirect(url, 308);
 	}
 
 	// Non-default locale prefixes map directly onto app/[locale].

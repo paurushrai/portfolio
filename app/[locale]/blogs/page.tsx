@@ -1,6 +1,7 @@
 import { allBlogs } from "contentlayer/generated";
 import type { Metadata } from "next";
 import { type AppLocale, DEFAULT_LOCALE, SITE_URL, alternatesFor, isLocale, localizedPath } from "../../i18n/config";
+import { toBlogMeta } from "../../lib/content-meta";
 import { pickLocalized } from "../../lib/pick-localized";
 import { BlogList } from "./BlogList";
 
@@ -38,36 +39,10 @@ export async function generateMetadata(
   };
 }
 
-export type BlogMeta = {
-  _id: string;
-  slug: string;
-  locale: string;
-  title: string;
-  description: string;
-  date: string;
-  published?: boolean;
-  coverImage?: string;
-  tags: string[];
-  readingTime: number;
-  path: string;
-};
-
 export default async function BlogsPage(props: { params: Promise<{ locale: string }> }) {
   const params = await props.params;
   const locale: AppLocale = isLocale(params.locale) ? params.locale : DEFAULT_LOCALE;
-  const blogsMeta: BlogMeta[] = allBlogs.map((b) => ({
-    _id: b._id,
-    slug: b.slug,
-    locale: b.locale ?? "en",
-    title: b.title,
-    description: b.description,
-    date: String(b.date),
-    published: b.published,
-    coverImage: b.coverImage,
-    tags: b.tags ?? [],
-    readingTime: b.readingTime,
-    path: b.path,
-  }));
+  const blogs = pickLocalized(allBlogs, locale);
 
   const itemListJsonLd = {
     "@context": "https://schema.org",
@@ -76,7 +51,7 @@ export default async function BlogsPage(props: { params: Promise<{ locale: strin
     url: alternatesFor("/blogs", locale).canonical,
     mainEntity: {
       "@type": "ItemList",
-      itemListElement: pickLocalized(allBlogs, locale).map((b, index) => ({
+      itemListElement: blogs.map((b, index) => ({
         "@type": "ListItem",
         position: index + 1,
         name: b.title,
@@ -93,7 +68,7 @@ export default async function BlogsPage(props: { params: Promise<{ locale: strin
         // biome-ignore lint/security/noDangerouslySetInnerHtml: JSON-LD from trusted app constants, no user input
         dangerouslySetInnerHTML={{ __html: JSON.stringify(itemListJsonLd) }}
       />
-      <BlogList blogs={blogsMeta} />
+      <BlogList blogs={blogs.map(toBlogMeta)} />
     </div>
   );
 }

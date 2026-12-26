@@ -1,41 +1,26 @@
-"use client";
-
+import { allProjects } from "contentlayer/generated";
 import Link from "next/link";
-import { useLanguage } from "../../../i18n/LanguageContext";
+import { type AppLocale, localizedPath } from "../../../i18n/config";
+import { translations } from "../../../i18n/translations";
+import { toProjectMeta } from "../../../lib/content-meta";
 import { pickLocalized } from "../../../lib/pick-localized";
 import { ProjectCard } from "../ProjectCard";
-import type { ProjectMeta } from "../page";
-import type { Project } from "@/.contentlayer/generated";
 
 const RELATED_COUNT = 3;
 
-function toProjectMeta(p: Project): ProjectMeta {
-  return {
-    _id: p._id,
-    slug: p.slug,
-    locale: p.locale,
-    title: p.title,
-    description: p.description,
-    date: p.date ? String(p.date) : undefined,
-    url: p.url,
-    repository: p.repository,
-    company: p.company,
-    published: p.published,
-    wip: p.wip,
-    path: p.path,
-  };
-}
+type Props = {
+  slug: string;
+  locale: AppLocale;
+};
 
-export function RelatedProjects({ otherProjects }: { otherProjects: Project[] }) {
-  const { t, language, localePath } = useLanguage();
+/** Server component on purpose: only the picked cards reach the client, not every project. */
+export function RelatedProjects({ slug, locale }: Props) {
+  const t = translations[locale];
 
-  const related = pickLocalized(otherProjects, language)
-    .sort(
-      (a, b) =>
-        new Date(String(b.date ?? 0)).getTime() - new Date(String(a.date ?? 0)).getTime(),
-    )
-    .slice(0, RELATED_COUNT)
-    .map(toProjectMeta);
+  const related = pickLocalized(allProjects, locale)
+    .filter((p) => p.slug !== slug)
+    .sort((a, b) => new Date(String(b.date ?? 0)).getTime() - new Date(String(a.date ?? 0)).getTime())
+    .slice(0, RELATED_COUNT);
 
   if (related.length === 0) return null;
 
@@ -46,7 +31,7 @@ export function RelatedProjects({ otherProjects }: { otherProjects: Project[] })
           {t.projects.moreTitle}
         </h2>
         <Link
-          href={localePath("/projects")}
+          href={localizedPath("/projects", locale)}
           transitionTypes={["nav-back"]}
           className="text-sm text-zinc-400 duration-200 hover:text-zinc-100"
         >
@@ -55,7 +40,7 @@ export function RelatedProjects({ otherProjects }: { otherProjects: Project[] })
       </div>
       <div className="grid grid-cols-1 gap-6 md:grid-cols-3">
         {related.map((p) => (
-          <ProjectCard key={p.slug} project={p} />
+          <ProjectCard key={p.slug} project={toProjectMeta(p, allProjects)} />
         ))}
       </div>
     </div>

@@ -1,14 +1,13 @@
 "use client";
 
 import { useLanguage } from "../../i18n/LanguageContext";
-import { pickLocalized } from "../../lib/pick-localized";
+import type { BlogMeta } from "../../lib/content-meta";
 import { BlogCard } from "./BlogCard";
-import type { BlogMeta } from "./page";
 
 export function BlogList({ blogs }: { blogs: BlogMeta[] }) {
-  const { language, t } = useLanguage();
+  const { t } = useLanguage();
 
-  const sorted = pickLocalized(blogs, language).sort(
+  const sorted = [...blogs].sort(
     (a, b) => new Date(b.date).getTime() - new Date(a.date).getTime(),
   );
 

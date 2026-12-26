@@ -1,24 +1,22 @@
 import type { MetadataRoute } from "next";
 import { allBlogs, allProjects } from "contentlayer/generated";
-import { DEFAULT_LOCALE, LOCALES, SITE_URL, localizedPath } from "./i18n/config";
-
-const BASE_URL = SITE_URL;
+import { type AppLocale, DEFAULT_LOCALE, alternatesFor } from "./i18n/config";
+import { publishedLocales } from "./lib/pick-localized";
 
 type RouteSpec = {
 	path: string;
 	changeFrequency: MetadataRoute.Sitemap[number]["changeFrequency"];
 	priority: number;
 	lastModified?: Date;
+	/** Locales the route is translated into. Omit when it exists in all of them. */
+	locales?: AppLocale[];
 };
 
 /** Build a sitemap entry with per-locale hreflang alternates for a route. */
 function localizedEntry(spec: RouteSpec): MetadataRoute.Sitemap[number] {
-	const languages: Record<string, string> = {};
-	for (const locale of LOCALES) {
-		languages[locale] = `${BASE_URL}${localizedPath(spec.path, locale)}`;
-	}
+	const { canonical, languages } = alternatesFor(spec.path, DEFAULT_LOCALE, spec.locales);
 	return {
-		url: `${BASE_URL}${localizedPath(spec.path, DEFAULT_LOCALE)}`,
+		url: canonical,
 		lastModified: spec.lastModified ?? new Date(),
 		changeFrequency: spec.changeFrequency,
 		priority: spec.priority,
@@ -41,6 +39,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
 		.filter((p) => p.published && p.locale === DEFAULT_LOCALE)
 		.map((p) => ({
 			path: `/projects/${p.slug}`,
+			locales: publishedLocales(allProjects, p.slug),
 			changeFrequency: "monthly" as const,
 			priority: 0.7,
 			lastModified: p.date ? new Date(p.date) : new Date(),
@@ -50,6 +49,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
 		.filter((b) => b.published && b.locale === DEFAULT_LOCALE)
 		.map((b) => ({
 			path: `/blogs/${b.slug}`,
+			locales: publishedLocales(allBlogs, b.slug),
 			changeFrequency: "monthly" as const,
 			priority: 0.7,
 			lastModified: new Date(b.date),

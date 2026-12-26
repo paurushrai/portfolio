@@ -6,12 +6,14 @@ import {
   type AppLocale,
   DEFAULT_LOCALE,
   SITE_URL,
+  alternatesFor,
   isLocale,
-  LOCALES,
   localizedPath,
 } from "../../../i18n/config";
+import { Mdx } from "../../../components/mdx";
 import { breadcrumbJsonLd, personRef } from "../../../lib/schema";
-import { LocaleProjectClient } from "./LocaleProjectClient";
+import { findLocalized, publishedLocales } from "../../../lib/pick-localized";
+import { Header } from "./header";
 import { RelatedProjects } from "./RelatedProjects";
 
 const BASE_URL = SITE_URL;
@@ -31,31 +33,21 @@ export function generateStaticParams() {
 export async function generateMetadata(props: Props): Promise<Metadata> {
   const params = await props.params;
   const locale: AppLocale = isLocale(params.locale) ? params.locale : DEFAULT_LOCALE;
-  const project =
-    allProjects.find((p) => p.slug === params.slug && p.locale === locale) ??
-    allProjects.find((p) => p.slug === params.slug && p.locale === DEFAULT_LOCALE);
+  const project = findLocalized(allProjects, params.slug, locale);
   if (!project) return {};
   const path = `/projects/${params.slug}`;
-  const canonical = `${BASE_URL}${localizedPath(path, locale)}`;
-  const languages: Record<string, string> = {
-    "x-default": `${BASE_URL}${localizedPath(path, DEFAULT_LOCALE)}`,
-  };
-  for (const l of LOCALES) {
-    languages[l] = `${BASE_URL}${localizedPath(path, l)}`;
-  }
-  const enProject = allProjects.find(
-    (p) => p.slug === params.slug && p.locale === DEFAULT_LOCALE,
-  );
+  const alternates = alternatesFor(path, locale, publishedLocales(allProjects, params.slug));
+  const enProject = findLocalized(allProjects, params.slug, DEFAULT_LOCALE);
   const imageUrl = enProject?.coverImage ? `${BASE_URL}${enProject.coverImage}` : undefined;
 
   return {
     title: project.title,
     description: project.description,
-    alternates: { canonical, languages },
+    alternates,
     openGraph: {
       title: project.title,
       description: project.description,
-      url: canonical,
+      url: alternates.canonical,
       type: "article",
       images: imageUrl ? [{ url: imageUrl }] : undefined,
     },
@@ -70,14 +62,15 @@ export async function generateMetadata(props: Props): Promise<Metadata> {
 
 export default async function PostPage(props: Props) {
   const params = await props.params;
-  const slug = params?.slug;
-  const projectLocales = allProjects.filter((project) => project.slug === slug);
+  const { slug } = params;
+  const locale: AppLocale = isLocale(params.locale) ? params.locale : DEFAULT_LOCALE;
+  const project = findLocalized(allProjects, slug, locale);
 
-  if (projectLocales.length === 0) {
+  if (!project) {
     notFound();
   }
 
-  const enProject = projectLocales.find((p) => p.locale === "en") ?? projectLocales[0];
+  const enProject = findLocalized(allProjects, slug, DEFAULT_LOCALE) ?? project;
   const canonical = `${BASE_URL}${localizedPath(`/projects/${slug}`, DEFAULT_LOCALE)}`;
   const jsonLd = {
     "@context": "https://schema.org",
@@ -108,9 +101,24 @@ export default async function PostPage(props: Props) {
           // biome-ignore lint/security/noDangerouslySetInnerHtml: JSON-LD from trusted app constants, no user input
           dangerouslySetInnerHTML={{ __html: JSON.stringify(breadcrumb) }}
         />
-        <LocaleProjectClient projectLocales={projectLocales} />
+        <Header
+          project={{
+            slug: project.slug,
+            url: project.url,
+            title: project.title,
+            description: project.description,
+            repository: project.repository,
+            company: project.company,
+            wip: project.wip,
+          }}
+        />
+        <div className="px-6 py-12 mx-auto max-w-4xl lg:px-8">
+          <article className="prose prose-zinc prose-quoteless max-w-none">
+            <Mdx code={project.body.code} />
+          </article>
+        </div>
       </div>
-      <RelatedProjects otherProjects={allProjects.filter((project) => project.slug !== slug)} />
+      <RelatedProjects slug={slug} locale={locale} />
     </>
   );
 }
