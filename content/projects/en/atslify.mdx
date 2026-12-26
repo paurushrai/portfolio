@@ -1,0 +1,27 @@
+---
+title: "ATSlify - Applicant tracking marketing site"
+description: "I built a waitlist that can recover signups when Postgres is unavailable, plus a publishing workflow for the recruiting blog."
+url: https://atslify.com/
+date: 2026-12-01
+published: true
+company: Testlify
+coverImage: /projects/atslify/cover.png
+---
+
+[ATSlify](https://atslify.com/) helps hiring teams track candidates from application to offer. My work focused on the pre-launch site. The screenshot shows the current homepage.
+
+![ATSlify homepage – Applicant tracking](/projects/atslify/cover.png)
+
+## What I built
+
+**Recoverable signups.** The form writes to Neon Postgres and sends a Postmark notification. If the write fails but the email arrives, the subject flags the missing record for manual recovery. If both fail, the visitor can retry.
+
+**Publishing.** I connected the blog to Payload CMS and set up cache invalidation for posts and categories. Editors can publish without waiting for a new build.
+
+## Why it mattered
+
+A recruiter who joined during a database outage could still get a place on the list. The team could also tell which signups needed follow-up.
+
+## Stack
+
+[Next.js](https://nextjs.org/) 16, [React](https://react.dev/) 19, [Payload CMS](https://payloadcms.com/) 3, [Neon](https://neon.com/) Postgres, [Postmark](https://postmarkapp.com/), [GitHub Actions](https://github.com/features/actions), [Vercel](https://vercel.com/).

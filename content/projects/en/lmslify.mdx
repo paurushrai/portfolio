@@ -1,0 +1,27 @@
+---
+title: "LMSlify - Learning management marketing site"
+description: "I built a Payload CMS blog for LMSlify with cached articles and category pages that refresh when editors publish."
+url: https://lmslify.com/
+date: 2026-12-01
+published: true
+company: Testlify
+coverImage: /projects/lmslify/cover.png
+---
+
+[LMSlify](https://lmslify.com/) lets companies turn training materials into courses and check what employees learned. My work focused on the pre-launch site. The screenshot shows the current homepage.
+
+![LMSlify homepage – Learning management](/projects/lmslify/cover.png)
+
+## What I built
+
+**Page rendering.** I set up static marketing pages alongside a blog that renders on demand. Payload manages posts and categories, with media stored in Vercel Blob.
+
+**Cache updates.** I tagged cached reads and connected the tags to Payload collection hooks. Once a change is saved, the hooks clear affected entries so the next request picks up the edit.
+
+## Why it mattered
+
+An editor could correct an article or change its category without asking a developer to rebuild the site.
+
+## Stack
+
+[Next.js](https://nextjs.org/) 16, [React](https://react.dev/) 19, [Payload CMS](https://payloadcms.com/) 3, [Neon](https://neon.com/) Postgres, [Postmark](https://postmarkapp.com/), [GitHub Actions](https://github.com/features/actions), [Vercel](https://vercel.com/).

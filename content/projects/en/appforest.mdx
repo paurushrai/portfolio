@@ -1,0 +1,27 @@
+---
+title: "Appforest - Jira timesheets marketing site"
+description: "I built the Appforest marketing site’s CMS and waitlist, then set up on-demand previews and production checks in GitHub Actions."
+url: https://appforest.io/
+date: 2026-12-01
+published: true
+company: Testlify
+coverImage: /projects/appforest/cover.png
+---
+
+[Appforest](https://appforest.io/) lets teams log time on Jira issues and review weekly timesheets. My work focused on the pre-launch site. The screenshot shows the current homepage.
+
+![Appforest homepage – Jira timesheets](/projects/appforest/cover.png)
+
+## What I built
+
+**Marketing site.** I built the original waitlist and blog in Next.js with Payload CMS. The team could collect early signups and publish articles while the product pages were taking shape.
+
+**Review workflow.** I set up a GitHub Actions workflow that builds a Vercel preview when a reviewer adds a label to a pull request. The workflow posts the preview URL back on the request. Production deployment depends on CI passing.
+
+## Why it mattered
+
+Reviewers could open a working version of the site from the discussion, and routine commits could skip the preview build.
+
+## Stack
+
+[Next.js](https://nextjs.org/) 16, [React](https://react.dev/) 19, [Payload CMS](https://payloadcms.com/) 3, [Neon](https://neon.com/) Postgres, [Postmark](https://postmarkapp.com/), [GitHub Actions](https://github.com/features/actions), [Vercel](https://vercel.com/).

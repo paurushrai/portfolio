@@ -1,0 +1,27 @@
+---
+title: "Proctorfy - Online proctoring marketing site"
+description: "I built the early-access form for Proctorfy, including spam filtering, retry handling and separate delivery settings for previews."
+url: https://proctorfy.com/
+date: 2026-12-01
+published: true
+company: Testlify
+coverImage: /projects/proctorfy/cover.png
+---
+
+[Proctorfy](https://proctorfy.com/) helps exam teams review flagged moments in online tests and interviews. My work focused on the pre-launch site. The screenshot shows the current homepage.
+
+![Proctorfy homepage – Online proctoring](/projects/proctorfy/cover.png)
+
+## What I built
+
+**Form validation.** I added a hidden field to catch automated submissions and limited repeated requests from the same address. The visible form stays short.
+
+**Delivery and feedback.** I connected the form to Postgres and Postmark, fixed the contrast of the confirmation message on light backgrounds and added a retry path when both delivery channels fail.
+
+## Why it mattered
+
+The team could test the full signup flow in previews without sending test leads to the production inbox.
+
+## Stack
+
+[Next.js](https://nextjs.org/) 16, [React](https://react.dev/) 19, [Payload CMS](https://payloadcms.com/) 3, [Neon](https://neon.com/) Postgres, [Postmark](https://postmarkapp.com/), [GitHub Actions](https://github.com/features/actions), [Vercel](https://vercel.com/).
