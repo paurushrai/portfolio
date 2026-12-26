@@ -19,7 +19,7 @@ turnbell, bir CLI kodlama ajanının bir turu bitirdiği ya da girdi beklerken d
 - **Defter takipli config yazımları:** turnbell'in bir ajanın ayar dosyasına eklediği her hook, satır düzeyinde diff çıkaran, ekleme yapılan (append-only) atomik bir deftere kaydediliyor; böylece `turnbell uninstall` yalnızca turnbell'in yazdığını cerrahi hassasiyetle geri alabiliyor, sonradan yapılan düzenlemeler korunuyor.
 - **Sesli okuma "konuşulabilir mod":** ajanın kendi hafıza dosyasına (`CLAUDE.md`, `AGENTS.md`, `GEMINI.md`) yazılan, isteğe bağlı bir dürtme: yanıtları konuşulabilir tutmasını ve kodu ya da yoğun ayrıntıyı sesli okumak yerine geçici bir dosyaya yönlendirmesini isteyen bir not: geri alınabilir, 24 saat sonra otomatik temizleniyor.
 - **Arka plana duyarlı bitiş algılama:** Claude Code'un `done` uyarısı, alt ajanlar, workflow'lar ya da takım arkadaşları hâlâ devam eden işi raporlarken bekletiliyor; böylece devam eden bir devir sırasında değil, bir turun gerçek sonunda, tek seferde uyarılıyorsunuz.
-- **Cihazda çalışan webhook alıcısı:** tek bir serileştirici tam olarak altı meta veri alanı (zaman damgası, ajan, olay, proje, özet) yayınlıyor: ntfy, Pushover, Slack ya da ham bir uç noktaya; asla çalışma dizinini, kodu ya da ajanın yanıtını değil.
+- **Cihazda çalışan webhook alıcısı:** tek bir serileştirici tam olarak altı meta veri alanı (sürüm, zaman damgası, ajan, olay, proje, özet) yayınlıyor: ntfy, Pushover, Slack ya da ham bir uç noktaya; asla çalışma dizinini, kodu ya da ajanın yanıtını değil.
 
 ## Neden önemliydi
 
@@ -51,7 +51,7 @@ Claude Code'un kendi `done` hook'u üst düzey her tur için tetikleniyor, ama b
 
 ## Yük, Yapısı Gereği Yalnızca Meta Veri
 
-turnbell cihazda çalışır: ses, bildirimler ve ses efektleri asla makineden çıkmaz. Ağ üzerinden gidebilecek tek şey kullanıcının açıkça yapılandırdığı bir webhook'tur, ve o yol tam olarak altı alan yayınlayan tek bir serileştiriciden geçer, başka hiçbir şey değil: zaman damgası, ajan, olay, proje adının temel kısmı ve kısa bir özet metni. Çalışma dizinini ya da ajanın gerçek yanıtını yanlışlıkla sızdırabilecek ikinci bir kod yolu yoktur, çünkü tüm kod tabanında ağ erişimi olan tek şey bu serileştiricidir. `turnbell test --show-payload`, göndermeden tam olarak bu yükü yazdırır, böylece bu iddia öne sürülen değil doğrulanabilir bir şey olur.
+turnbell cihazda çalışır: ses, bildirimler ve ses efektleri asla makineden çıkmaz. Ağ üzerinden gidebilecek tek şey kullanıcının açıkça yapılandırdığı bir webhook'tur, ve o yol tam olarak altı alan yayınlayan tek bir serileştiriciden geçer, başka hiçbir şey değil: sürüm, zaman damgası, ajan, olay, proje adının temel kısmı ve kısa bir özet metni. Çalışma dizinini ya da ajanın gerçek yanıtını yanlışlıkla sızdırabilecek ikinci bir kod yolu yoktur, çünkü tüm kod tabanında ağ erişimi olan tek şey bu serileştiricidir. `turnbell test --show-payload`, göndermeden tam olarak bu yükü yazdırır, böylece bu iddia öne sürülen değil doğrulanabilir bir şey olur.
 
 ## Teknoloji yığını
 

@@ -19,7 +19,7 @@ turnbell meldet sich in dem Moment, in dem ein CLI-Coding-Agent einen Durchgang 
 - **Ledger-geführte Config-Schreibzugriffe:** jeder Hook, den turnbell in die Settings-Datei eines Agenten einträgt, wird in einem atomaren, append-only Ledger mit zeilengenauem Diff festgehalten, sodass `turnbell uninstall` chirurgisch genau das entfernen kann, was turnbell geschrieben hat, und sonst nichts, während später vorgenommene Änderungen erhalten bleiben.
 - **Read-aloud „Speakable Mode":** ein Opt-in-Hinweis, der in die eigene Memory-Datei eines Agenten (`CLAUDE.md`, `AGENTS.md`, `GEMINI.md`) geschrieben wird und ihn bittet, Antworten sprechbar zu halten und Code oder dichte Details stattdessen in eine Temp-Datei auszulagern, statt sie vorzulesen: reversibel und nach 24h automatisch bereinigt.
 - **Background-bewusste Done-Erkennung:** Der `done`-Alarm von Claude Code wird zurückgehalten, solange Sub-Agenten, Workflows oder Teammitglieder noch laufende Arbeit melden, sodass du einmal am tatsächlichen Ende eines Durchgangs benachrichtigt wirst statt mitten in einer Delegation.
-- **Local-first Webhook-Sink:** ein einziger Serializer gibt exakt sechs Metadatenfelder aus (Zeitstempel, Agent, Event, Projekt, Zusammenfassung) an ntfy, Pushover, Slack oder einen beliebigen Endpunkt: nie das Arbeitsverzeichnis, den Code oder die tatsächliche Antwort des Agenten.
+- **Local-first Webhook-Sink:** ein einziger Serializer gibt exakt sechs Metadatenfelder aus (Version, Zeitstempel, Agent, Event, Projekt, Zusammenfassung) an ntfy, Pushover, Slack oder einen beliebigen Endpunkt: nie das Arbeitsverzeichnis, den Code oder die tatsächliche Antwort des Agenten.
 
 ## Warum es wichtig war
 
@@ -51,7 +51,7 @@ Der eigene `done`-Hook von Claude Code feuert pro Top-Level-Durchgang, aber ein 
 
 ## Der Payload ist konstruktionsbedingt nur Metadaten
 
-turnbell ist local-first: Sprache, Benachrichtigungen und Ton verlassen nie das Gerät. Das Einzige, was übers Netzwerk gehen kann, ist ein Webhook, den der Nutzer explizit konfiguriert, und dieser Pfad läuft über einen einzigen Serializer, der sechs Felder ausgibt und sonst nichts: Zeitstempel, Agent, Event, Projekt-Basisname und einen kurzen Zusammenfassungstext. Es gibt keinen zweiten Codepfad, der versehentlich das Arbeitsverzeichnis oder die tatsächliche Antwort des Agenten preisgeben könnte, weil der Serializer das Einzige in der gesamten Codebasis mit Netzwerkzugriff ist. `turnbell test --show-payload` gibt den exakten Payload aus, ohne ihn zu senden, sodass die Behauptung überprüfbar ist statt nur behauptet.
+turnbell ist local-first: Sprache, Benachrichtigungen und Ton verlassen nie das Gerät. Das Einzige, was übers Netzwerk gehen kann, ist ein Webhook, den der Nutzer explizit konfiguriert, und dieser Pfad läuft über einen einzigen Serializer, der sechs Felder ausgibt und sonst nichts: Version, Zeitstempel, Agent, Event, Projekt-Basisname und einen kurzen Zusammenfassungstext. Es gibt keinen zweiten Codepfad, der versehentlich das Arbeitsverzeichnis oder die tatsächliche Antwort des Agenten preisgeben könnte, weil der Serializer das Einzige in der gesamten Codebasis mit Netzwerkzugriff ist. `turnbell test --show-payload` gibt den exakten Payload aus, ohne ihn zu senden, sodass die Behauptung überprüfbar ist statt nur behauptet.
 
 ## Stack
 

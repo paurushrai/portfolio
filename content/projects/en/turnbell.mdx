@@ -19,7 +19,7 @@ turnbell calls out the moment a CLI coding agent finishes a turn or stalls waiti
 - **Ledger-tracked config writes:** every hook turnbell adds to an agent's settings file is recorded in an atomic, append-only ledger with a line-level diff, so `turnbell uninstall` can surgically remove exactly what turnbell wrote and nothing else, preserving edits made afterward.
 - **Read-aloud "speakable mode":** an opt-in nudge written into an agent's own memory file (`CLAUDE.md`, `AGENTS.md`, `GEMINI.md`) asking it to keep responses speakable and route code or dense detail to a temp file instead of speaking it. It's reversible, and auto-cleaned after 24h.
 - **Background-aware done detection:** Claude Code's `done` alert holds while sub-agents, workflows, or teammates are still reporting in-flight work, so you're pinged once at the real end of a turn instead of mid-delegation.
-- **Local-first webhook sink:** one serializer emits exactly six metadata fields (timestamp, agent, event, project, summary) to ntfy, Pushover, Slack, or a raw endpoint: never the working directory, the code, or the agent's response.
+- **Local-first webhook sink:** one serializer emits exactly six metadata fields (version, timestamp, agent, event, project, summary) to ntfy, Pushover, Slack, or a raw endpoint: never the working directory, the code, or the agent's response.
 
 ## Why it mattered
 
@@ -51,7 +51,7 @@ Claude Code's own `done` hook fires per top-level turn, but a turn can spawn sub
 
 ## The Payload Is Metadata Only, By Construction
 
-turnbell is local-first: voice, notifications, and sound never leave the machine. The one thing that can go over the network is a webhook the user explicitly configures, and that path routes through a single serializer that emits six fields and nothing else, timestamp, agent, event, project basename, and a short summary string. There's no second code path that could accidentally leak the working directory or the agent's actual response, because the serializer is the only thing with network access in the whole codebase. `turnbell test --show-payload` prints the exact payload without sending it, so the claim is verifiable rather than asserted.
+turnbell is local-first: voice, notifications, and sound never leave the machine. The one thing that can go over the network is a webhook the user explicitly configures, and that path routes through a single serializer that emits six fields and nothing else: version, timestamp, agent, event, project basename, and a short summary string. There's no second code path that could accidentally leak the working directory or the agent's actual response, because the serializer is the only thing with network access in the whole codebase. `turnbell test --show-payload` prints the exact payload without sending it, so the claim is verifiable rather than asserted.
 
 ## Stack
 

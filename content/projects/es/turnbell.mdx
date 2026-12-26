@@ -19,7 +19,7 @@ turnbell avisa en el momento en que un agente de código en CLI termina un turno
 - **Escrituras de configuración con libro mayor (ledger):** cada hook que turnbell agrega al archivo de ajustes de un agente queda registrado en un libro mayor atómico y de solo anexado, con un diff a nivel de línea, de modo que `turnbell uninstall` puede eliminar quirúrgicamente exactamente lo que turnbell escribió y nada más, preservando los cambios hechos después.
 - **Lectura en voz alta con "modo hablable":** un aviso opcional escrito en el propio archivo de memoria del agente (`CLAUDE.md`, `AGENTS.md`, `GEMINI.md`) pidiéndole que mantenga las respuestas hablables y envíe el código o el detalle denso a un archivo temporal en lugar de leerlo en voz alta, reversible y limpiado automáticamente a las 24 horas.
 - **Detección de "done" consciente del segundo plano:** la alerta `done` de Claude Code se retiene mientras subagentes, workflows o compañeros de equipo siguen reportando trabajo en curso, así que solo recibes un aviso al final real de un turno, no en medio de una delegación.
-- **Salida de webhook local ante todo:** un único serializador emite exactamente seis campos de metadatos (marca de tiempo, agente, evento, proyecto, resumen) hacia ntfy, Pushover, Slack o un endpoint genérico, nunca el directorio de trabajo, el código ni la respuesta del agente.
+- **Salida de webhook local ante todo:** un único serializador emite exactamente seis campos de metadatos (versión, marca de tiempo, agente, evento, proyecto, resumen) hacia ntfy, Pushover, Slack o un endpoint genérico, nunca el directorio de trabajo, el código ni la respuesta del agente.
 
 ## Por qué importó
 
@@ -51,7 +51,7 @@ El propio hook `done` de Claude Code se dispara por cada turno de nivel superior
 
 ## La carga útil es solo metadatos, por construcción
 
-turnbell es local ante todo: la voz, las notificaciones y el sonido nunca salen de la máquina. Lo único que puede viajar por la red es un webhook que el usuario configura explícitamente, y ese camino pasa por un único serializador que emite seis campos y nada más: marca de tiempo, agente, evento, nombre base del proyecto y una cadena de resumen corta. No existe una segunda ruta de código que pudiera filtrar por accidente el directorio de trabajo o la respuesta real del agente, porque el serializador es lo único con acceso a la red en toda la base de código. `turnbell test --show-payload` imprime la carga útil exacta sin enviarla, así que la afirmación es verificable, no solo declarada.
+turnbell es local ante todo: la voz, las notificaciones y el sonido nunca salen de la máquina. Lo único que puede viajar por la red es un webhook que el usuario configura explícitamente, y ese camino pasa por un único serializador que emite seis campos y nada más: versión, marca de tiempo, agente, evento, nombre base del proyecto y una cadena de resumen corta. No existe una segunda ruta de código que pudiera filtrar por accidente el directorio de trabajo o la respuesta real del agente, porque el serializador es lo único con acceso a la red en toda la base de código. `turnbell test --show-payload` imprime la carga útil exacta sin enviarla, así que la afirmación es verificable, no solo declarada.
 
 ## Stack
 

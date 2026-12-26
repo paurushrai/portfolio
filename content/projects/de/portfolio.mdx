@@ -1,6 +1,6 @@
 ---
 title: "Persönliches Portfolio: paurushrai.in"
-description: "Die Portfolio-Website selbst: ein Next.js-14-Build mit Unterstützung für 12 Sprachen, einem First-Party-Analytics-Proxy, der Werbeblocker übersteht, und einem Lighthouse-Score von 99/100. Open Source."
+description: "Die Portfolio-Website selbst: ein Next.js-16-Build mit Unterstützung für 12 Sprachen und einem First-Party-Analytics-Proxy, der Werbeblocker übersteht. Open Source."
 url: https://paurushrai.in
 repository: paurushrai/portfolio
 date: 2026-04-01
@@ -8,7 +8,7 @@ published: true
 company: Persönliches Projekt
 ---
 
-Das ist die Seite, auf der du gerade bist. Es ist ein Next.js-14-Projekt, gebaut und gepflegt als kleines Produkt statt als Template – die Codebasis ist öffentlich, die Details unten sind also alle nachprüfbar. Sie erreicht bei Lighthouse 99/100 auf dem Desktop und 97/100 auf dem Mobilgerät, mit 100 bei Barrierefreiheit und SEO.
+Das ist die Seite, auf der du gerade bist. Es ist ein Next.js-16-Projekt, gebaut und gepflegt als kleines Produkt statt als Template – die Codebasis ist öffentlich, die Details unten sind also alle nachprüfbar.
 
 ![Persönliches Portfolio: paurushrai.in](/projects/portfolio/portfolio.gif)
 
@@ -16,7 +16,7 @@ Das ist die Seite, auf der du gerade bist. Es ist ein Next.js-14-Projekt, gebaut
 
 - **12 Sprachen:** Die Website ist auf Englisch, Deutsch, Spanisch, Französisch, Hindi, Italienisch, Japanisch, Koreanisch, Portugiesisch, Russisch, Türkisch und Chinesisch verfügbar. Ein typisierter Sprachkontext und eine Übersetzungszuordnung steuern den Umschalter, der sich deine Wahl merkt und das `lang`-Attribut der Seite aktualisiert, sodass Screenreader und Suchmaschinen die richtige Sprache lesen. Jeder Text ist abgedeckt, einschließlich des Kontaktformulars.
 
-- **Ein Partikel-Hintergrund, der schnell bleibt:** Die dem Cursor folgenden Punkte werden auf einem Canvas gezeichnet. Eine frühe Version ruckelte, weil sie bei jeder Mausbewegung die Canvas-Position maß und so eine ständige Layout-Neuberechnung erzwang. Das Zwischenspeichern dieser Messung entfernte das Ruckeln, und das Lazy-Loading der Partikel hält sie aus dem ersten Rendern heraus – was den Großteil dessen ausmacht, was den Desktop-Score auf 99 gebracht hat.
+- **Ein Partikel-Hintergrund, der schnell bleibt:** Die dem Cursor folgenden Punkte werden auf einem Canvas gezeichnet. Eine frühe Version ruckelte, weil sie bei jeder Mausbewegung die Canvas-Position maß und so eine ständige Layout-Neuberechnung erzwang. Das Zwischenspeichern dieser Messung entfernte das Ruckeln, und das Lazy-Loading der Partikel hält sie aus dem ersten Rendern heraus.
 
 - **Analytics, die Werbeblocker nicht heimlich kaputtmachen:** Analytics-Skripte, die von Drittanbieter-Domains geladen werden, werden von Blockern wie uBlock und Brave stillschweigend verworfen und verlieren so 20–40 % der Ereignisse ohne jede Warnung. Das Leiten der Analytics über die eigene Domain der Website hält die Daten First-Party und intakt. Umami übernimmt die datenschutzfreundlichen Statistiken; Google Tag Manager übernimmt den Rest.
 

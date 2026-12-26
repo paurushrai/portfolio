@@ -1,6 +1,6 @@
 ---
 title: "Portfolio personnel: paurushrai.in"
-description: "Le site portfolio lui-même: un build Next.js 14 avec la prise en charge de 12 langues, un proxy d'analytics de première partie qui résiste aux bloqueurs de pub, et un score Lighthouse de 99/100. Open source."
+description: "Le site portfolio lui-même: un build Next.js 16 avec la prise en charge de 12 langues et un proxy d'analytics de première partie qui résiste aux bloqueurs de pub. Open source."
 url: https://paurushrai.in
 repository: paurushrai/portfolio
 date: 2026-04-01
@@ -8,7 +8,7 @@ published: true
 company: Projet personnel
 ---
 
-C'est le site sur lequel vous êtes en ce moment. C'est un projet Next.js 14 construit et maintenu comme un petit produit plutôt que comme un template, le code est public, donc tous les détails ci-dessous sont vérifiables. Il obtient 99/100 sur ordinateur et 97/100 sur mobile dans Lighthouse, avec 100 en Accessibilité et en SEO.
+C'est le site sur lequel vous êtes en ce moment. C'est un projet Next.js 16 construit et maintenu comme un petit produit plutôt que comme un template, le code est public, donc tous les détails ci-dessous sont vérifiables.
 
 ![Portfolio personnel: paurushrai.in](/projects/portfolio/portfolio.gif)
 
@@ -16,7 +16,7 @@ C'est le site sur lequel vous êtes en ce moment. C'est un projet Next.js 14 con
 
 - **12 langues :** Le site est disponible en anglais, allemand, espagnol, français, hindi, italien, japonais, coréen, portugais, russe, turc et chinois. Un contexte de langue typé et une table de traduction pilotent le sélecteur, qui retient votre choix et met à jour l'attribut `lang` de la page pour que les lecteurs d'écran et les moteurs de recherche lisent la bonne langue. Chaque chaîne est couverte, y compris le formulaire de contact.
 
-- **Un fond de particules qui reste rapide :** Les points qui suivent le curseur sont dessinés sur un canvas. Une première version saccadait parce qu'elle mesurait la position du canvas à chaque mouvement de souris, forçant un recalcul de mise en page constant. Mettre cette mesure en cache a supprimé les à-coups, et le chargement différé des particules les tient à l'écart du premier rendu, ce qui explique l'essentiel du passage à 99 sur ordinateur.
+- **Un fond de particules qui reste rapide :** Les points qui suivent le curseur sont dessinés sur un canvas. Une première version saccadait parce qu'elle mesurait la position du canvas à chaque mouvement de souris, forçant un recalcul de mise en page constant. Mettre cette mesure en cache a supprimé les à-coups, et le chargement différé des particules les tient à l'écart du premier rendu.
 
 - **Des analytics que les bloqueurs de pub ne cassent pas en silence :** Les scripts d'analytics chargés depuis des domaines tiers sont discrètement supprimés par des bloqueurs comme uBlock et Brave, perdant 20 à 40 % des événements sans le moindre avertissement. Faire transiter les analytics par le propre domaine du site garde les données de première partie et intactes. Umami gère les statistiques respectueuses de la vie privée ; Google Tag Manager gère le reste.
 
